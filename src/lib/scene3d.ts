@@ -288,7 +288,10 @@ export class Scene3D {
         }
         geo.setAttribute('normal', new THREE.BufferAttribute(NN, 3));
       } else geo.computeVertexNormals();
-      const outer = new THREE.Mesh(geo, this.matOut);
+      // open fronts, hoods and cuffs need both faces; keep the fabric look of the pattern material
+      const realMat = this.matOut.clone();
+      realMat.side = THREE.DoubleSide;
+      const outer = new THREE.Mesh(geo, realMat);
       outer.frustumCulled = false;
       outer.castShadow = true;
       this.garment.add(outer);

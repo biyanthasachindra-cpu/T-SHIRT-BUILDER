@@ -56,6 +56,12 @@ export const GARMENTS: GarmentDef[] = [
   // Realistic 3D models (MIT / CC0, see src/assets/models/ATTRIBUTION.md)
   { id: 'real-tee-mit', name: 'REALISTIC T-SHIRT', sub: 'Textured 3D model · MIT', category: 'Realistic', family: 'tee', kind: 'tee-crew', model: 'tshirt-mit' },
   { id: 'real-tee-cc0', name: 'REALISTIC T-SHIRT', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'tee-crew', model: 'tshirt-cc0' },
+  { id: 'real-shirt-cc0', name: 'REALISTIC SHIRT', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'polo', model: 'shirt-cc0' },
+  { id: 'real-hoodie-cc0', name: 'REALISTIC HOODIE', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'hoodie', model: 'hoodie-cc0' },
+  { id: 'real-jacket-cc0', name: 'REALISTIC JACKET', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'long', model: 'jacket-cc0' },
+  { id: 'real-trenchcoat-cc0', name: 'REALISTIC TRENCHCOAT', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'long', model: 'trenchcoat-cc0' },
+  { id: 'real-jeans-cc0', name: 'REALISTIC JEANS', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'pants', model: 'jeans-cc0' },
+  { id: 'real-shorts-cc0', name: 'REALISTIC SHORTS', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'shorts', model: 'shorts-cc0' },
   // T-shirts (names/sub-titles follow the Models catalogue in t17.pdf)
   { id: 'tee-crew', name: 'T-SHIRT FLAT', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
   { id: 'tee-draped', name: 'T-SHIRT DRAPED', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
