@@ -112,10 +112,10 @@ function buildPanel(pat: Pattern, back: boolean, lo: Layout, li: Layout, step = 
     base.set([pt.x, pt.y, pt.z], v * 3);
     dir.set([0, 0, back ? -1 : 1], v * 3);
     fade[v] = sstep(0, 3.5, seamDist(P, lx, ly, false));
-    let a = 0.76 + 0.24 * sstep(0, 11, seamDist(P, lx, ly, true));
+    let a = 0.66 + 0.34 * sstep(0, 11, seamDist(P, lx, ly, true));
     if (under && underR) {
       const d1 = Math.hypot(lx - under.x, ly - under.y), d2 = Math.hypot(lx - underR.x, ly - underR.y);
-      a *= 0.8 + 0.2 * sstep(0, 8, Math.min(d1, d2));
+      a *= 0.7 + 0.3 * sstep(0, 9, Math.min(d1, d2));
     }
     ao[v] = a;
     const [u, w] = po(role, lx, ly);
@@ -265,7 +265,8 @@ function orient(p: Part) {
 export function displace(part: Part, amount: number, flat: boolean, out: Float32Array) {
   const n = part.base.length / 3;
   const zs = flat && part.flatten ? 0.16 : 1;
-  const amp = amount * 1.15;
+  // 3D folds: stronger relief so cloth reads as volume under the studio light (flat-lay keeps it subtle)
+  const amp = amount * (flat ? 1.15 : 2.4);
   for (let i = 0; i < n; i++) {
     const x = part.base[i * 3], y = part.base[i * 3 + 1], z = part.base[i * 3 + 2];
     let dsp = 0;
