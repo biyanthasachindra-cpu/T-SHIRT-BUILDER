@@ -109,6 +109,7 @@ function Login() {
         {mode === 'up' && <input className="inp !h-11" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} />}
         <input className="inp !h-11" type="email" placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus />
         <input className="inp !h-11" type="password" placeholder="Password" value={pw} onChange={(e) => setPw(e.target.value)} />
+        {mode === 'up' && <div className="rounded-lg bg-[var(--accent-soft)] px-3 py-2 text-[12.5px] text-[var(--accent-text)]">Sign up free: 30 credits to try</div>}
         <button className="btn primary tall" type="submit">{mode === 'in' ? 'Log in' : 'Sign up'}</button>
         <button type="button" className="text-[13px] text-[var(--accent-text)] hover:underline" onClick={() => setMode(mode === 'in' ? 'up' : 'in')}>
           {mode === 'in' ? 'No account yet? Sign up' : 'Already have an account? Log in'}

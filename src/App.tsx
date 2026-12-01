@@ -5,6 +5,7 @@ import ViewerPanel from './components/ViewerPanel';
 import Inspector from './components/Inspector';
 import Modals from './components/Modals';
 import { Icon } from './components/ui';
+import CookieBanner from './components/CookieBanner';
 import { getState, redo, setUI, toast, undo, updateLayer, useUI } from './lib/store';
 import { addImage, addImageFromFile, addText, deleteLayer, duplicateLayer, saveProject } from './lib/actions';
 
@@ -77,6 +78,7 @@ export default function App() {
         <Inspector />
       </main>
       <Modals />
+      <CookieBanner />
       {ui.progress && (
         <div className="fixed inset-0 z-[95] flex items-center justify-center bg-black/50 backdrop-blur-[2px]">
           <div className="modal flex items-center gap-3 px-6 py-4 text-[14px] font-medium">
