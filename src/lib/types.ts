@@ -1,8 +1,18 @@
+import { FONT_NAMES } from './fonts';
+
 export type Side = 'outside' | 'inside';
 export type Unit = 'mm' | 'cm' | 'in';
 export type ViewMode = 'pattern' | 'split' | '3d';
 export type Tool = 'select' | 'hand';
 export type ShapeKind = 'rect' | 'rounded' | 'circle' | 'triangle' | 'star' | 'heart' | 'line' | 'diamond';
+
+export interface GradientStop { pos: number; color: string } // pos 0..1
+export interface Gradient {
+  type: 'linear' | 'radial' | 'angle';
+  angle: number; // degrees, used by linear and angle (conic) gradients
+  stops: GradientStop[]; // 2..5 stops
+}
+export interface Crop { l: number; r: number; t: number; b: number } // fractions removed per edge (0..0.9)
 
 export interface Layer {
   id: string;
@@ -30,6 +40,17 @@ export interface Layer {
   fill?: string;
   stroke?: string;
   strokeW?: number;
+  // --- extended artwork properties ---
+  letterSpacing?: number; // em fraction (0 = normal)
+  lineHeight?: number; // multiplier of font size (default 1.18)
+  grad?: Gradient | null; // gradient fill for text and shapes
+  dashed?: boolean; // dashed outline / border
+  invert?: boolean; // image colour inversion
+  hue?: number; // image hue rotation, degrees
+  sat?: number; // image saturation, percent (100 = normal)
+  tint?: string | null; // image colour fill (keeps transparency)
+  crop?: Crop | null; // image crop
+  halftone?: boolean; // halftone dot effect (Pro)
 }
 
 export interface Settings {
@@ -145,9 +166,7 @@ export const WASHES = [
   'None', 'Stone wash', 'Acid wash', 'Vintage fade', 'Tie-dye', 'Speckle', 'Sun-faded', 'Snow wash', 'Garment dye', 'Oil spots', 'Grunge',
 ];
 
-export const FONTS = [
-  'Impact', 'Arial Black', 'Helvetica', 'Georgia', 'Times New Roman', 'Courier New', 'Trebuchet MS', 'Verdana', 'Brush Script MT', 'Comic Sans MS',
-];
+export const FONTS = FONT_NAMES;
 
 export const BACKDROP_LIGHTS = [
   'None', 'Leaf shadows', 'Window blinds', 'Soft spotlight', 'Dappled light', 'Diagonal beams', 'Window frame', 'Palm fronds', 'Bokeh', 'Ripples',

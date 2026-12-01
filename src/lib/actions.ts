@@ -76,7 +76,7 @@ export function addText(text = 'Your text') {
   const d = getState().doc;
   const p = targetPiece();
   const l: Layer = {
-    id: newId(), kind: 'text', name: text, side: d.side, visible: true, rot: 0, opacity: 1, text, font: 'Impact', size: 6,
+    id: newId(), kind: 'text', name: text, side: d.side, visible: true, rot: 0, opacity: 1, text, font: 'Inter', size: 6, bold: true,
     color: lum(d.settings.fabricColor) > 0.6 ? '#111111' : '#ffffff', align: 'center', x: p.ox + p.w / 2, y: p.oy + p.h * 0.6 + stagger(), w: 10, h: 7,
   };
   const b = textBox(l);
@@ -92,6 +92,62 @@ export function addShape(kind: ShapeKind) {
     x: p.ox + p.w / 2, y: p.oy + p.h * 0.5 + stagger(), w: kind === 'line' ? 18 : 12, h: kind === 'line' ? 1 : 12,
   });
 }
+// ------------------------------------------------------------------ placement presets
+export interface PlacePreset { id: string; label: string; side: 'outside' | 'inside'; role: string; fx: number; fy: number }
+/** Positions relative to a garment piece (fx/fy are 0..1 across the piece). */
+export const PLACE_PRESETS: PlacePreset[] = [
+  { id: 'chest', label: 'Chest', side: 'outside', role: 'front', fx: 0.5, fy: 0.22 },
+  { id: 'leftChest', label: 'Left chest logo', side: 'outside', role: 'front', fx: 0.72, fy: 0.2 },
+  { id: 'frontBottom', label: 'Front bottom', side: 'outside', role: 'front', fx: 0.5, fy: 0.86 },
+  { id: 'back', label: 'Back', side: 'outside', role: 'back', fx: 0.5, fy: 0.3 },
+  { id: 'backNeck', label: 'Back neck', side: 'outside', role: 'ribB', fx: 0.5, fy: 0.5 },
+  { id: 'rightSleeve', label: 'Right sleeve', side: 'outside', role: 'sleeveR', fx: 0.5, fy: 0.5 },
+  { id: 'leftSleeve', label: 'Left sleeve', side: 'outside', role: 'sleeveL', fx: 0.5, fy: 0.5 },
+  { id: 'label', label: 'Label', side: 'inside', role: 'back', fx: 0.5, fy: 0.05 },
+  { id: 'printedLabel', label: 'Printed label', side: 'inside', role: 'back', fx: 0.5, fy: 0.85 },
+];
+
+export function placeLayer(id: string, presetId: string) {
+  const d = getState().doc;
+  const pr = PLACE_PRESETS.find((x) => x.id === presetId);
+  if (!pr) return;
+  const lay = layoutFor(getPattern(d.garmentId), pr.side);
+  const p = lay.pieces.find((x) => x.role === pr.role) || lay.pieces[0];
+  updateLayer(id, { side: pr.side, x: p.ox + pr.fx * p.w, y: p.oy + pr.fy * p.h }, 'place:' + id);
+  setDoc((x) => ({ ...x, side: pr.side }));
+}
+
+// ------------------------------------------------------------------ image tools
+/** Crops away fully transparent edges of an image layer. */
+export function trimEmpty(id: string) {
+  const l = getState().doc.layers.find((x) => x.id === id);
+  if (!l || l.kind !== 'image' || !l.src) return;
+  const img = getImage(l.src);
+  if (!img) return;
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0);
+  const data = g.getImageData(0, 0, w, h).data;
+  let minX = w, minY = h, maxX = -1, maxY = -1;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (data[(y * w + x) * 4 + 3] > 8) {
+        if (x < minX) minX = x; if (x > maxX) maxX = x;
+        if (y < minY) minY = y; if (y > maxY) maxY = y;
+      }
+    }
+  }
+  if (maxX < 0) { toast('Nothing to trim: the image is fully transparent', 'err'); return; }
+  const crop = { l: minX / w, r: (w - 1 - maxX) / w, t: minY / h, b: (h - 1 - maxY) / h };
+  updateLayer(id, { crop }, 'crop:' + id);
+}
+
+export function resetCrop(id: string) {
+  updateLayer(id, { crop: null }, 'crop:' + id);
+}
+
 export function deleteLayer(id: string) {
   setDoc((d) => ({ ...d, layers: d.layers.filter((l) => l.id !== id) }));
   if (getState().ui.selectedId === id) setUI({ selectedId: null });

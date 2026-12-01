@@ -1,4 +1,4 @@
-import { Layer, Settings, Unit } from './types';
+import { Gradient, Layer, Settings, Unit } from './types';
 import { Layout, PlacedPiece, bbox } from './garments';
 
 // ------------------------------------------------------------------ units
@@ -156,14 +156,69 @@ let mctx: CanvasRenderingContext2D | null = null;
 export function fontString(l: Layer, px: number) {
   return `${l.italic ? 'italic ' : ''}${l.bold ? 'bold ' : ''}${px}px "${l.font || 'Impact'}", Impact, Arial, sans-serif`;
 }
+export const DEFAULT_LINE_HEIGHT = 1.18;
+export const lineHeightOf = (l: Layer) => l.lineHeight || DEFAULT_LINE_HEIGHT;
+
 export function textBox(l: Layer): { w: number; h: number } {
   if (!mctx) mctx = document.createElement('canvas').getContext('2d')!;
   const size = l.size || 6;
   mctx.font = fontString(l, 100);
+  mctx.letterSpacing = `${(l.letterSpacing || 0) * 100}px`;
   const lines = (l.text || ' ').split('\n');
   let mw = 0;
   for (const ln of lines) mw = Math.max(mw, mctx.measureText(ln || ' ').width);
-  return { w: Math.max(1, (mw * size) / 100 + (l.outline || 0) * 2), h: lines.length * size * 1.18 };
+  mctx.letterSpacing = '0px';
+  return { w: Math.max(1, (mw * size) / 100 + (l.outline || 0) * 2), h: lines.length * size * lineHeightOf(l) };
+}
+
+/** Linear / radial / angle (conic) gradient centred on the layer origin, in layer space. */
+export function gradientStyle(ctx: CanvasRenderingContext2D, g: Gradient, w: number, h: number): CanvasGradient {
+  const r = Math.max(w, h) / 2;
+  const a = (g.angle * Math.PI) / 180;
+  let fill: CanvasGradient;
+  if (g.type === 'radial') fill = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+  else if (g.type === 'angle') fill = ctx.createConicGradient(a, 0, 0);
+  else fill = ctx.createLinearGradient(-Math.cos(a) * r, -Math.sin(a) * r, Math.cos(a) * r, Math.sin(a) * r);
+  for (const st of g.stops) fill.addColorStop(Math.min(1, Math.max(0, st.pos)), st.color);
+  return fill;
+}
+
+const tintCache = new WeakMap<HTMLImageElement, Map<string, HTMLCanvasElement>>();
+/** Solid colour fill that keeps the image transparency (used for "Fill with colour"). */
+function tintedSource(img: HTMLImageElement, color: string): HTMLCanvasElement {
+  let per = tintCache.get(img);
+  if (!per) { per = new Map(); tintCache.set(img, per); }
+  const hit = per.get(color);
+  if (hit) return hit;
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+  const g = c.getContext('2d')!;
+  g.drawImage(img, 0, 0);
+  g.globalCompositeOperation = 'source-in';
+  g.fillStyle = color;
+  g.fillRect(0, 0, c.width, c.height);
+  per.set(color, c);
+  return c;
+}
+
+/** Draws an image layer with its crop, colour inversion, hue, saturation and tint applied. */
+function drawImageLayer(ctx: CanvasRenderingContext2D, l: Layer, img: HTMLImageElement) {
+  const c = l.crop || { l: 0, r: 0, t: 0, b: 0 };
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const keepW = 1 - c.l - c.r, keepH = 1 - c.t - c.b;
+  const filters: string[] = [];
+  if (l.invert) filters.push('invert(1)');
+  if (l.hue) filters.push(`hue-rotate(${l.hue}deg)`);
+  if (l.sat !== undefined && l.sat !== 100) filters.push(`saturate(${l.sat}%)`);
+  const prev = ctx.filter;
+  ctx.filter = filters.length ? filters.join(' ') : 'none';
+  const src: CanvasImageSource = l.tint ? tintedSource(img, l.tint) : img;
+  ctx.drawImage(
+    src,
+    c.l * iw, c.t * ih, keepW * iw, keepH * ih,
+    -l.w / 2 + c.l * l.w, -l.h / 2 + c.t * l.h, l.w * keepW, l.h * keepH,
+  );
+  ctx.filter = prev;
 }
 
 // ------------------------------------------------------------------ layer drawing (cm space)
@@ -209,26 +264,39 @@ export function drawLayer(ctx: CanvasRenderingContext2D, l: Layer) {
   ctx.globalAlpha *= l.opacity;
   if (l.kind === 'image' && l.src) {
     const img = getImage(l.src);
-    if (img) ctx.drawImage(img, -l.w / 2, -l.h / 2, l.w, l.h);
+    if (img) drawImageLayer(ctx, l, img);
   } else if (l.kind === 'text') {
     const size = l.size || 6;
     ctx.font = fontString(l, size);
+    ctx.letterSpacing = `${(l.letterSpacing || 0) * size}px`;
     ctx.textBaseline = 'middle';
     const align = l.align || 'center';
     ctx.textAlign = align;
     const lines = (l.text || '').split('\n');
-    const lh = size * 1.18;
+    const lh = size * lineHeightOf(l);
     const ax = align === 'left' ? -l.w / 2 : align === 'right' ? l.w / 2 : 0;
+    const fill = l.grad && l.grad.stops.length >= 2 ? gradientStyle(ctx, l.grad, l.w, l.h) : null;
     lines.forEach((ln, i) => {
       const yy = -((lines.length - 1) * lh) / 2 + i * lh;
-      if (l.outline) { ctx.lineWidth = l.outline; ctx.lineJoin = 'round'; ctx.strokeStyle = l.stroke || '#000'; ctx.strokeText(ln, ax, yy); }
-      ctx.fillStyle = l.color || '#fff';
+      if (l.outline) {
+        ctx.lineWidth = l.outline; ctx.lineJoin = 'round'; ctx.strokeStyle = l.stroke || '#000';
+        ctx.setLineDash(l.dashed ? [l.outline * 3, l.outline * 2] : []);
+        ctx.strokeText(ln, ax, yy);
+      }
+      ctx.fillStyle = fill || l.color || '#fff';
       ctx.fillText(ln, ax, yy);
     });
+    ctx.letterSpacing = '0px';
   } else if (l.kind === 'shape') {
     shapePath(ctx, l.shape || 'rect', l.w, l.h);
-    if (l.fill && l.fill !== 'none') { ctx.fillStyle = l.fill; ctx.fill(); }
-    if (l.strokeW && l.strokeW > 0) { ctx.lineWidth = l.strokeW; ctx.strokeStyle = l.stroke || '#000'; ctx.lineJoin = 'round'; ctx.stroke(); }
+    if (l.grad && l.grad.stops.length >= 2) { ctx.fillStyle = gradientStyle(ctx, l.grad, l.w, l.h); ctx.fill(); }
+    else if (l.fill && l.fill !== 'none') { ctx.fillStyle = l.fill; ctx.fill(); }
+    if (l.strokeW && l.strokeW > 0) {
+      ctx.lineWidth = l.strokeW; ctx.strokeStyle = l.stroke || '#000'; ctx.lineJoin = 'round';
+      ctx.setLineDash(l.dashed ? [l.strokeW * 4, l.strokeW * 3] : []);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
   }
   ctx.restore();
 }

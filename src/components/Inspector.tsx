@@ -7,10 +7,11 @@ import {
   addImage, addShape, addText, deleteLayer, duplicateLayer, moveLayerBy, reorderLayer,
 } from '../lib/actions';
 import { useT } from '../lib/i18n';
+import { ImageControls, PlaceControls, ShapeControls, TextControls } from './ArtworkControls';
 import { getGarment, getPattern, layoutFor, pieceAt } from '../lib/garments';
-import { fmtUnit, fromUnit, textBox, toUnit } from '../lib/draw';
+import { fromUnit, textBox, toUnit } from '../lib/draw';
 import {
-  BACKDROP_LIGHTS, DESIGN_KEYS, FONTS, LABEL_SHAPES, Layer, MATERIALS, SCENE_KEYS, ShapeKind, Settings, WASHES,
+  BACKDROP_LIGHTS, DESIGN_KEYS, LABEL_SHAPES, Layer, MATERIALS, SCENE_KEYS, Settings, WASHES,
 } from '../lib/types';
 
 const FABRIC = ['#efece6', '#ffffff', '#111111', '#2b3a63', '#5b6b44', '#9b1f27', '#c9ab7c', '#a9bfd6', '#e8a4b0', '#8c8c8c'];
@@ -21,7 +22,6 @@ const BACKDROPS = [
 ];
 const HANGERS = ['#f4f4f1', '#232323', '#b98f68', '#7a5337', '#a1a7b0', '#d8b04a'];
 const LABELS = ['#f4f1ea', '#efe3c8', '#161616'];
-const TEXTCOLORS = ['#ffffff', '#111111', '#e8d9a8', '#d63c3c', '#2f6fdb', '#3ea35f', '#f2b705'];
 
 function Num({ label, value, onChange, step = 0.1, suffix }: { label: string; value: number; onChange: (v: number) => void; step?: number; suffix?: string }) {
   const [txt, setTxt] = useState(String(value));
@@ -93,30 +93,20 @@ function LayerProps({ l }: { l: Layer }) {
         <div className="mb-2.5 flex flex-col gap-2.5">
           <textarea ref={taRef} className="inp" rows={2} value={l.text} onChange={(e) => setText({ text: e.target.value, name: e.target.value.split('\n')[0].slice(0, 40) || 'Text' })} />
           <div className="flex items-center gap-2">
-            <Select value={l.font || 'Impact'} options={FONTS} onChange={(f) => setText({ font: f })} width={150} />
             <button className={'ibtn !border !border-[var(--border)] ' + (l.bold ? 'on' : '')} onClick={() => setText({ bold: !l.bold })} title="Bold"><Icon n="bold" s={16} /></button>
             <button className={'ibtn !border !border-[var(--border)] ' + (l.italic ? 'on' : '')} onClick={() => setText({ italic: !l.italic })} title="Italic"><Icon n="italic" s={16} /></button>
+            <div className="flex gap-1">
+              {(['left', 'center', 'right'] as const).map((a) => (
+                <button key={a} className={'ibtn !border !border-[var(--border)] ' + (l.align === a ? 'on' : '')} onClick={() => setText({ align: a })}><Icon n={a === 'left' ? 'alignLeft' : a === 'center' ? 'alignCenter' : 'alignRight'} s={16} /></button>
+              ))}
+            </div>
           </div>
-          <div className="flex gap-1">
-            {(['left', 'center', 'right'] as const).map((a) => (
-              <button key={a} className={'ibtn !border !border-[var(--border)] ' + (l.align === a ? 'on' : '')} onClick={() => setText({ align: a })}><Icon n={a === 'left' ? 'alignLeft' : a === 'center' ? 'alignCenter' : 'alignRight'} s={16} /></button>
-            ))}
-          </div>
-          <SliderRow label="Size" value={l.size || 6} min={1} max={40} step={0.5} onChange={(v) => setText({ size: v })} format={(v) => fmtUnit(v, unit)} />
-          <Swatches colors={TEXTCOLORS} value={l.color || '#fff'} onChange={(c) => updateLayer(l.id, { color: c }, 'col:' + l.id)} />
-          <SliderRow label="Outline" value={l.outline || 0} min={0} max={1.2} step={0.05} onChange={(v) => setText({ outline: v })} format={(v) => v.toFixed(2)} />
-          {!!l.outline && <Swatches colors={['#000000', '#ffffff', '#d63c3c']} value={l.stroke || '#000000'} onChange={(c) => updateLayer(l.id, { stroke: c }, 'stk:' + l.id)} />}
+          <TextControls l={l} setText={setText} />
         </div>
       )}
-      {l.kind === 'shape' && (
-        <div className="mb-2.5 flex flex-col gap-2.5">
-          <Row label="Shape"><Select value={l.shape || 'rect'} options={['rect', 'rounded', 'circle', 'triangle', 'diamond', 'star', 'heart', 'line']} onChange={(s) => updateLayer(l.id, { shape: s as ShapeKind })} width={130} /></Row>
-          <div className="text-[12.5px] text-[var(--muted)]">Fill</div>
-          <Swatches colors={TEXTCOLORS} value={l.fill || '#fff'} onChange={(c) => updateLayer(l.id, { fill: c }, 'fill:' + l.id)} />
-          <SliderRow label="Border" value={l.strokeW || 0} min={0} max={2} step={0.05} onChange={(v) => updateLayer(l.id, { strokeW: v }, 'sw:' + l.id)} format={(v) => v.toFixed(2)} />
-          {!!l.strokeW && <Swatches colors={['#000000', '#ffffff', '#d63c3c', '#2f6fdb']} value={l.stroke || '#000'} onChange={(c) => updateLayer(l.id, { stroke: c }, 'stk:' + l.id)} />}
-        </div>
-      )}
+      {l.kind === 'shape' && <ShapeControls l={l} set={(p, key) => updateLayer(l.id, p, key)} />}
+      {l.kind === 'image' && <ImageControls l={l} />}
+      <PlaceControls l={l} />
       <div className="mb-2 flex gap-2">
         <Num label="X" value={+toUnit(l.x, unit).toFixed(2)} onChange={(v) => updateLayer(l.id, { x: fromUnit(v, unit) }, 'x:' + l.id)} suffix={unit} />
         <Num label="Y" value={+toUnit(l.y, unit).toFixed(2)} onChange={(v) => updateLayer(l.id, { y: fromUnit(v, unit) }, 'y:' + l.id)} suffix={unit} />
@@ -128,7 +118,7 @@ function LayerProps({ l }: { l: Layer }) {
       <SliderRow label="Rotation" value={l.rot} min={-180} max={180} step={1} onChange={(v) => updateLayer(l.id, { rot: v }, 'rot:' + l.id)} format={(v) => Math.round(v) + '°'} />
       <SliderRow label="Opacity" value={l.opacity} min={0} max={1} step={0.01} onChange={(v) => updateLayer(l.id, { opacity: v }, 'op:' + l.id)} format={(v) => Math.round(v * 100) + '%'} />
       <div className="mt-2 flex flex-wrap gap-2">
-        <button className="chip" onClick={() => updateLayer(l.id, { flipX: !l.flipX })}><Icon n="flip" s={14} />Flip</button>
+        <button className="chip" onClick={() => updateLayer(l.id, { flipX: !l.flipX })}><Icon n="flip" s={14} />Mirror</button>
         <button className="chip" onClick={switchSide}><Icon n="layers" s={14} />{l.side === 'outside' ? 'Move inside' : 'Move outside'}</button>
         <button className="chip" onClick={() => moveLayerBy(l.id, -1)}><Icon n="up" s={14} />Up</button>
         <button className="chip" onClick={() => moveLayerBy(l.id, 1)}><Icon n="down" s={14} />Down</button>
