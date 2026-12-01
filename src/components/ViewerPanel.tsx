@@ -157,6 +157,7 @@ export default function ViewerPanel() {
           <button className="flex h-9 items-center gap-2 rounded-lg border-0 bg-transparent px-3 text-[14px] font-semibold hover:bg-[var(--panel2)]" onClick={() => { scene.current?.resetView(); setUI({ cam: 'front', resetTick: ui.resetTick + 1 }); }}>
             <Icon n="refresh" s={17} className="text-[var(--muted)]" />{t('Reset view')}
           </button>
+          <button className={'flex h-9 items-center gap-1.5 rounded-lg border-0 px-2.5 text-[13px] font-semibold hover:bg-[var(--panel2)] ' + (s.neckLabel ? 'text-[var(--accent-text)]' : 'text-[var(--muted)]')} title="Show / hide neck label" onClick={() => setSettings({ neckLabel: !s.neckLabel }, 'neckLabel')}><Icon n="label" s={16} />{t('Neck label')}</button>
           <button className={'ibtn !h-9 !w-9 ' + (ui.flat ? 'on' : '')} title="Flat-lay view" onClick={() => setUI({ flat: !ui.flat })}><Icon n="flat" s={17} /></button>
           <button className={'ibtn !h-9 !w-9 ' + (s.hanger && !ui.flat ? 'on' : '')} title="Show / hide hanger" onClick={() => { if (ui.flat) setUI({ flat: false }); setSettings({ hanger: ui.flat ? true : !s.hanger }, 'hanger'); }}><Icon n="hanger" s={18} /></button>
         </div>

@@ -30,7 +30,7 @@ export interface GarmentDef {
   id: string;
   name: string;
   sub: string;
-  category: 'Tops' | 'Long sleeve' | 'Outerwear' | 'Bottoms';
+  category: 'T-shirts' | 'Polo' | 'Shirts' | 'Long sleeve' | 'Hoodies' | 'Motocross' | 'Bottoms';
   family: 'tee' | 'bottom';
   kind: string;
 }
@@ -51,18 +51,47 @@ export interface Pattern {
 }
 
 export const GARMENTS: GarmentDef[] = [
-  { id: 'tee-crew', name: 'T-SHIRT FLAT', sub: "Men's Crew neck", category: 'Tops', family: 'tee', kind: 'tee-crew' },
-  { id: 'tee-vneck', name: 'T-SHIRT FLAT', sub: "Women's V-neck", category: 'Tops', family: 'tee', kind: 'tee-v' },
-  { id: 'tee-boxy', name: 'BOXY TEE', sub: 'Heavyweight drop shoulder', category: 'Tops', family: 'tee', kind: 'tee-boxy' },
-  { id: 'tee-oversized', name: 'OVERSIZED TEE', sub: 'Streetwear fit', category: 'Tops', family: 'tee', kind: 'tee-over' },
-  { id: 'tee-crop', name: 'CROPPED TEE', sub: "Women's boxy crop", category: 'Tops', family: 'tee', kind: 'tee-crop' },
-  { id: 'tee-kids', name: 'KIDS TEE', sub: 'Youth crew neck', category: 'Tops', family: 'tee', kind: 'tee-kids' },
-  { id: 'polo', name: 'POLO SHIRT', sub: 'Classic piqué', category: 'Tops', family: 'tee', kind: 'polo' },
-  { id: 'tank', name: 'TANK TOP', sub: "Men's sleeveless", category: 'Tops', family: 'tee', kind: 'tank' },
-  { id: 'long-crew', name: 'LONG SLEEVE TEE', sub: "Men's Crew neck", category: 'Long sleeve', family: 'tee', kind: 'long' },
+  // T-shirts (names/sub-titles follow the Models catalogue in t17.pdf)
+  { id: 'tee-crew', name: 'T-SHIRT FLAT', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
+  { id: 'tee-draped', name: 'T-SHIRT DRAPED', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
+  { id: 'tee-onbody', name: 'T-SHIRT ON BODY', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
+  { id: 'tee-women', name: 'T-SHIRT FLAT', sub: "Women's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-women' },
+  { id: 'tee-women-onbody', name: 'T-SHIRT ON BODY', sub: "Women's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-women' },
+  { id: 'tee-oversize-flat', name: 'T-SHIRT FLAT', sub: 'Oversize crew neck', category: 'T-shirts', family: 'tee', kind: 'tee-over' },
+  { id: 'tee-oversize-draped', name: 'T-SHIRT DRAPED', sub: 'Oversize crew neck', category: 'T-shirts', family: 'tee', kind: 'tee-over' },
+  { id: 'tee-oversize-onbody', name: 'T-SHIRT ON BODY', sub: 'Oversize crew neck', category: 'T-shirts', family: 'tee', kind: 'tee-over' },
+  { id: 'tee-vneck', name: 'T-SHIRT FLAT', sub: "Men's V-neck", category: 'T-shirts', family: 'tee', kind: 'tee-v' },
+  { id: 'tee-vneck-draped', name: 'T-SHIRT DRAPED', sub: "Men's V-neck", category: 'T-shirts', family: 'tee', kind: 'tee-v' },
+  { id: 'tee-vneck-onbody', name: 'T-SHIRT ON BODY', sub: "Men's V-neck", category: 'T-shirts', family: 'tee', kind: 'tee-v' },
+  { id: 'tee-hockey', name: 'HOCKEY T-SHIRT ON BODY', sub: "Men's short sleeve, mesh sides", category: 'T-shirts', family: 'tee', kind: 'tee-boxy' },
+  { id: 'tee-boxy', name: 'BOXY TEE', sub: 'Heavyweight drop shoulder', category: 'T-shirts', family: 'tee', kind: 'tee-boxy' },
+  { id: 'tee-crop', name: 'CROPPED TEE', sub: "Women's boxy crop", category: 'T-shirts', family: 'tee', kind: 'tee-crop' },
+  { id: 'tee-kids', name: 'KIDS TEE', sub: 'Youth crew neck', category: 'T-shirts', family: 'tee', kind: 'tee-kids' },
+  { id: 'tank', name: 'TANK TOP', sub: "Men's sleeveless", category: 'T-shirts', family: 'tee', kind: 'tank' },
+  // Polo & shirts
+  { id: 'polo', name: 'POLO SHIRT FLAT', sub: "Men's", category: 'Polo', family: 'tee', kind: 'polo' },
+  { id: 'polo-draped', name: 'POLO SHIRT DRAPED', sub: "Men's", category: 'Polo', family: 'tee', kind: 'polo' },
+  { id: 'polo-onbody', name: 'POLO SHIRT ON BODY', sub: "Men's", category: 'Polo', family: 'tee', kind: 'polo' },
+  { id: 'shirt-ss', name: 'SHORT SLEEVE SHIRT ON BODY', sub: "Men's button-up, short sleeve", category: 'Shirts', family: 'tee', kind: 'polo' },
+  // Long sleeve
+  { id: 'long-crew', name: 'LONG SLEEVE TEE FLAT', sub: "Men's long sleeve, relaxed fit", category: 'Long sleeve', family: 'tee', kind: 'long' },
+  { id: 'long-onbody', name: 'LONG SLEEVE TEE ON BODY', sub: "Men's long sleeve, relaxed fit", category: 'Long sleeve', family: 'tee', kind: 'long' },
+  { id: 'long-bent', name: 'LONG SLEEVE TEE ARMS BENT', sub: "Men's long sleeve, relaxed fit", category: 'Long sleeve', family: 'tee', kind: 'long' },
+  { id: 'long-down', name: 'LONG SLEEVE TEE ARMS DOWN', sub: "Men's long sleeve, relaxed fit", category: 'Long sleeve', family: 'tee', kind: 'long' },
   { id: 'long-vneck', name: 'LONG SLEEVE TEE', sub: "Women's V-neck", category: 'Long sleeve', family: 'tee', kind: 'long-v' },
-  { id: 'sweatshirt', name: 'SWEATSHIRT', sub: 'Crew neck fleece', category: 'Outerwear', family: 'tee', kind: 'sweat' },
-  { id: 'hoodie', name: 'HOODIE', sub: 'Pullover kangaroo', category: 'Outerwear', family: 'tee', kind: 'hoodie' },
+  // Hoodies & sweatshirts
+  { id: 'hoodie', name: 'HOODIE FLAT', sub: "Men's", category: 'Hoodies', family: 'tee', kind: 'hoodie' },
+  { id: 'hoodie-draped', name: 'HOODIE DRAPED', sub: "Men's", category: 'Hoodies', family: 'tee', kind: 'hoodie' },
+  { id: 'hoodie-onbody', name: 'HOODIE ON BODY', sub: "Men's", category: 'Hoodies', family: 'tee', kind: 'hoodie' },
+  { id: 'hoodie-relaxed', name: 'HOODIE RELAXED', sub: "Men's", category: 'Hoodies', family: 'tee', kind: 'hoodie' },
+  { id: 'hoodie-pocket', name: 'HOODIE HANDS IN POCKET', sub: "Men's", category: 'Hoodies', family: 'tee', kind: 'hoodie' },
+  { id: 'sweatshirt', name: 'SWEATSHIRT', sub: 'Crew neck fleece', category: 'Hoodies', family: 'tee', kind: 'sweat' },
+  // Motocross
+  { id: 'moto-jersey', name: 'SPORT JERSEY ON BODY', sub: "Men's long sleeve, mesh panels", category: 'Motocross', family: 'tee', kind: 'long' },
+  { id: 'moto-jersey-bent', name: 'SPORT JERSEY ARMS BENT', sub: "Men's long sleeve, mesh panels", category: 'Motocross', family: 'tee', kind: 'long' },
+  { id: 'moto-jersey-down', name: 'SPORT JERSEY ARMS DOWN', sub: "Men's long sleeve, mesh panels", category: 'Motocross', family: 'tee', kind: 'long' },
+  { id: 'moto-pants', name: 'MOTOCROSS PANTS', sub: 'Side strips, back yoke', category: 'Motocross', family: 'bottom', kind: 'pants' },
+  // Bottoms
   { id: 'pants', name: 'SWEATPANTS', sub: 'Straight leg', category: 'Bottoms', family: 'bottom', kind: 'pants' },
   { id: 'joggers', name: 'JOGGERS', sub: 'Tapered cuff', category: 'Bottoms', family: 'bottom', kind: 'joggers' },
   { id: 'shorts', name: 'SHORTS', sub: 'Athletic cut', category: 'Bottoms', family: 'bottom', kind: 'shorts' },
@@ -164,6 +193,7 @@ function pocketPoly(w: number, h: number) {
 
 const TEE: Record<string, TeeP> = {
   'tee-crew': { W: 53, H: 73, neckW: 19, ndF: 8.5, ndB: 2.6, drop: 4, tip: 3, armIn: 2.2, armY: 24, bulge: 3.2, hemIn: 0, depth: 10, ribH: 2.2, label: 'tee', sleeve: { Wt: 33, H: 17, capH: 10, inset: 0, droop: 38, Ls: 12 } },
+  'tee-women': { W: 47, H: 66, neckW: 17, ndF: 8, ndB: 2.4, drop: 3.6, tip: 2.6, armIn: 1.8, armY: 21, bulge: 2.8, hemIn: 1.5, depth: 8.5, ribH: 2, label: 'tee', sleeve: { Wt: 29, H: 15, capH: 9, inset: 0, droop: 38, Ls: 11 } },
   'tee-v': { W: 47, H: 66, neckW: 17, ndF: 13, ndB: 2.4, v: true, drop: 3.6, tip: 2.6, armIn: 1.8, armY: 21, bulge: 2.8, hemIn: 1.5, depth: 8.5, ribH: 2, label: 'tee', sleeve: { Wt: 29, H: 15, capH: 9, inset: 0, droop: 38, Ls: 11 } },
   'tee-boxy': { W: 58, H: 70, neckW: 20, ndF: 8, ndB: 2.6, drop: 5, tip: 2, armIn: 2.5, armY: 27, bulge: 2.6, hemIn: 0, depth: 11, ribH: 2.4, label: 'tee', sleeve: { Wt: 38, H: 20, capH: 11, inset: 0, droop: 34, Ls: 14 } },
   'tee-over': { W: 64, H: 76, neckW: 21, ndF: 9, ndB: 2.8, drop: 6, tip: 2, armIn: 2.5, armY: 30, bulge: 2.4, hemIn: 0, depth: 11.5, ribH: 2.4, label: 'tee', sleeve: { Wt: 42, H: 23, capH: 12, inset: 0, droop: 32, Ls: 16 } },
@@ -259,11 +289,12 @@ function buildTee(g: GarmentDef): Pattern {
     inn.push(mk('sleeveR', 'Right sleeve · inside', sleevePoly(s), 1, 'below', true));
     inn.push(mk('sleeveL', 'Left sleeve · inside', sleevePoly(s), 1, 'below', true));
     const sw = Math.max(s.Wt - 2 * s.inset, 12) * 1.0;
-    inn.push(mk('hemSR', 'Sleeve hem facing · right · inside', rect(sw, 2.2), 1, 'none', true));
-    inn.push(mk('hemSL', 'Sleeve hem facing · left · inside', rect(sw, 2.2), 1, 'none', true));
+    inn.push(mk('hemSR', 'Right sleeve hem facing · inside', rect(sw, 2.2), 1, 'below', true));
+    inn.push(mk('hemSL', 'Left sleeve hem facing · inside', rect(sw, 2.2), 1, 'below', true));
   }
-  inn.push(mk('hemF', 'Hem facing · front · inside', rect(p.W - 4, 2.2), 1, 'none', true));
-  inn.push(mk('hemB', 'Hem facing · back · inside', rect(p.W - 4, 2.2), 1, 'below', true));
+  const bodyW = bbox(front.poly).w;
+  inn.push(mk('hemF', 'Hem facing · front · inside', rect(bodyW - 2, 2.2), 1, 'below', true));
+  inn.push(mk('hemB', 'Hem facing · back · inside', rect(bodyW - 2, 2.2), 1, 'below', true));
   inn.push(mk('label', 'Neck label', rect(5.5, 2.4), 1, 'none', true));
   return {
     garment: g, outside: out, inside: inn, front, back, sleeve: s, depth: p.depth, kd: Math.min(26, p.W / 2),
@@ -395,7 +426,7 @@ function layoutIn(pat: Pattern): Layout {
     const p = get(r);
     if (!p) continue;
     res.push(place(p, mid - p.w / 2, y));
-    y += p.h + 4.5;
+    y += p.h + 10; // room for the piece label
   }
   return finish('inside', res);
 }

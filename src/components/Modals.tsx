@@ -19,7 +19,7 @@ function Garments() {
   const doc = useDoc();
   const [cat, setCat] = useState('All');
   const [q, setQ] = useState('');
-  const cats = ['All', 'Tops', 'Long sleeve', 'Outerwear', 'Bottoms'];
+  const cats = ['All', 'T-shirts', 'Polo', 'Shirts', 'Long sleeve', 'Hoodies', 'Motocross', 'Bottoms'];
   const list = GARMENTS.filter((g) => (cat === 'All' || g.category === cat) && (g.name + ' ' + g.sub).toLowerCase().includes(q.toLowerCase()));
   return (
     <Modal title="Choose a garment" onClose={() => setUI({ modal: null })} width={760}>
