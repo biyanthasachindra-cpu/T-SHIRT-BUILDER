@@ -31,7 +31,7 @@ async function render(id: string): Promise<string> {
   const st: Settings = { ...FACTORY, fabricColor: '#f2f1ec', hanger: false, neckLabel: false };
   const out = renderAtlas(lo, st, [], atlasScale(lo, 1024));
   const inn = renderAtlas(li, st, [], atlasScale(li, 1024));
-  s.setGarment(id);
+  s.setGarment(id, 'realistic');
   s.setAtlas(out, inn, st);
   s.frame(pat);
   s.initCamera();

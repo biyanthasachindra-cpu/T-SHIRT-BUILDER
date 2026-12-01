@@ -86,6 +86,8 @@ export interface Settings {
   backdropBrightness: number;
   backdropContrast: number;
   hanger: boolean;
+  /** 3D shape for catalogue garments: licensed realistic model (default) or the pattern-built mesh */
+  mesh3d: 'realistic' | 'pattern';
   hangerColor: string;
   neckLabel: boolean;
   labelShape: string;
@@ -100,7 +102,7 @@ export const DESIGN_KEYS: (keyof Settings)[] = [
 ];
 export const SCENE_KEYS: (keyof Settings)[] = [
   'hdri', 'hdriIntensity', 'hdriRotation', 'backdropOn', 'backdropShadow', 'backdropColor', 'backdropLight',
-  'invertLight', 'backdropBrightness', 'backdropContrast', 'hanger', 'hangerColor', 'neckLabel', 'labelShape',
+  'invertLight', 'backdropBrightness', 'backdropContrast', 'hanger', 'hangerColor', 'neckLabel', 'labelShape', 'mesh3d',
   'labelColor', 'autoRotate', 'markings',
 ];
 
@@ -135,6 +137,7 @@ export const FACTORY: Settings = {
   backdropBrightness: 1,
   backdropContrast: 1,
   hanger: true,
+  mesh3d: 'realistic',
   hangerColor: '#f4f4f1',
   neckLabel: false,
   labelShape: 'Small woven',

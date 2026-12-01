@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { Icon, Row, Select, SectionTitle, SliderRow, Swatches, Toggle, ToggleRow } from './ui';
+import { Icon, Row, Segmented, Select, SectionTitle, SliderRow, Swatches, Toggle, ToggleRow } from './ui';
 import {
   applyDefaults, getState, hasSavedDefaults, saveDefaults, setDoc, setSettings, setUI, updateLayer, useDoc, useUI,
 } from '../lib/store';
@@ -296,6 +296,18 @@ function SceneTab() {
   const set = (p: Partial<Settings>) => setSettings(p);
   return (
     <div>
+      <div className="insp-sec">
+        <SectionTitle>{t('3D model')}</SectionTitle>
+        <Segmented
+          options={[{ id: 'realistic', label: t('Realistic') }, { id: 'pattern', label: t('Pattern mesh') }]}
+          value={s.mesh3d === 'pattern' ? 'pattern' : 'realistic'}
+          onChange={(v) => set({ mesh3d: v })}
+        />
+        <div className="mt-2 text-[12px] leading-relaxed text-[var(--muted)]">
+          Realistic uses licensed GLB models (MIT / CC0) for each garment type. Pattern mesh shows the shape built from the sewing pattern.
+        </div>
+      </div>
+
       <div className="insp-sec">
         <SectionTitle>{t('Backdrop')}</SectionTitle>
         <ToggleRow label={t('Studio HDRI')} on={s.hdri} onChange={(v) => set({ hdri: v })} />

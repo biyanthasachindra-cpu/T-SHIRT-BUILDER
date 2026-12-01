@@ -26,3 +26,16 @@ export const MODEL_URLS: Record<string, string> = {
   'shirt-parzival': shirtParzival,
   'suit-siddu': suitSiddu,
 };
+
+/** Licensed realistic model used for a catalogue garment (by its 2D pattern kind). Approximate where no exact match exists. */
+export function realisticModelFor(kind: string): string | undefined {
+  switch (kind) {
+    case 'tee-crew': case 'tee-women': case 'tee-crop': case 'tee-kids': case 'tee-boxy': case 'tank': return 'tshirt-cc0';
+    case 'tee-over': case 'tee-v': return 'tshirt-mit';
+    case 'long': case 'long-v': case 'polo': case 'sweat': return 'shirt-cc0';
+    case 'hoodie': return 'hoodie-cc0';
+    case 'pants': case 'joggers': return 'jeans-cc0';
+    case 'shorts': return 'shorts-cc0';
+    default: return undefined;
+  }
+}

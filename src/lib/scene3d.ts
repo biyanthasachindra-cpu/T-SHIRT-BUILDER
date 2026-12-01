@@ -5,7 +5,7 @@ import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { Pattern, getGarment, getPattern, layoutFor } from './garments';
 import { Part, buildParts, displace, panelPoint, placement } from './mesh';
-import { MODEL_URLS } from './models';
+import { MODEL_URLS, realisticModelFor } from './models';
 import { MATERIALS, Settings } from './types';
 import { mix } from './draw';
 
@@ -182,15 +182,17 @@ export class Scene3D {
   /** token of the last realistic model that finished loading (thumbnails wait for it) */
   loadedToken = 0;
 
-  setGarment(id: string) {
+  setGarment(id: string, mode: 'realistic' | 'pattern' = 'realistic') {
     const pat = getPattern(id);
     this.pat = pat;
     this.clearItems();
     const token = ++this.loadToken;
     const lo = layoutFor(pat, 'outside'), li = layoutFor(pat, 'inside');
     this.layoutSize = { w: lo.w, h: lo.h };
-    const model = getGarment(id).model;
-    if (model && MODEL_URLS[model]) this.loadRealistic(MODEL_URLS[model], pat, lo, token);
+    const g = getGarment(id);
+    const key = g.model ?? (mode === 'realistic' ? realisticModelFor(g.kind) : undefined);
+    const model = key && MODEL_URLS[key] ? key : undefined;
+    if (model) this.loadRealistic(MODEL_URLS[model], pat, lo, token);
     const parts = model ? [] : buildParts(pat, lo, li);
     for (const part of parts) {
       const geo = new THREE.BufferGeometry();
@@ -220,7 +222,7 @@ export class Scene3D {
       }
       this.items.push({ part, outer, inner, geo, gi });
     }
-    if (pat.hood) this.addHood(pat, lo);
+    if (pat.hood && !model) this.addHood(pat, lo);
     this.buildHanger(pat);
     this.wr = -1;
     this.root.position.y = ((pat.front.H - 9.5) / 2) * 0.01;

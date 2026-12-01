@@ -60,11 +60,12 @@ export default function ViewerPanel() {
     const st = d.settings;
     const designKey = [st.fabricColor, st.colorMode, st.color2, st.gradAngle, st.wash, st.labelColor, st.brightness, st.contrast].join('|');
     let garmentChanged = false;
-    if (p.g !== d.garmentId) {
-      s.setGarment(d.garmentId);
+    const gk = d.garmentId + '|' + (st.mesh3d === 'pattern' ? 'pattern' : 'realistic');
+    if (p.g !== gk) {
+      s.setGarment(d.garmentId, st.mesh3d === 'pattern' ? 'pattern' : 'realistic');
       if (!p.ready) { s.frame(getPattern(d.garmentId)); s.initCamera(); }
       else s.goTo(s.presetSpherical('front'));
-      p.g = d.garmentId; garmentChanged = true;
+      p.g = gk; garmentChanged = true;
     }
     if (garmentChanged || force || p.layers !== d.layers || p.key !== designKey || p.q !== q) {
       const pat = getPattern(d.garmentId);
