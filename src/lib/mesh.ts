@@ -52,7 +52,7 @@ export function panelPoint(pat: Pattern, back: boolean, lx: number, ly: number):
   return new THREE.Vector3(back ? P.W / 2 - lx : lx - P.W / 2, -ly, back ? -z : z);
 }
 
-function placement(layout: Layout) {
+export function placement(layout: Layout) {
   const m = new Map<string, Layout['pieces'][number]>();
   layout.pieces.forEach((p) => m.set(p.role, p));
   return (role: string, lx: number, ly: number, mirrorW?: number): [number, number] => {

@@ -30,7 +30,9 @@ export interface GarmentDef {
   id: string;
   name: string;
   sub: string;
-  category: 'T-shirts' | 'Polo' | 'Shirts' | 'Long sleeve' | 'Hoodies' | 'Motocross' | 'Bottoms';
+  category: 'Realistic' | 'T-shirts' | 'Polo' | 'Shirts' | 'Long sleeve' | 'Hoodies' | 'Motocross' | 'Bottoms';
+  /** Optional realistic 3D model (key in MODEL_URLS); the 2D pattern still comes from `kind`. */
+  model?: string;
   family: 'tee' | 'bottom';
   kind: string;
 }
@@ -51,6 +53,9 @@ export interface Pattern {
 }
 
 export const GARMENTS: GarmentDef[] = [
+  // Realistic 3D models (MIT / CC0, see src/assets/models/ATTRIBUTION.md)
+  { id: 'real-tee-mit', name: 'REALISTIC T-SHIRT', sub: 'Textured 3D model · MIT', category: 'Realistic', family: 'tee', kind: 'tee-crew', model: 'tshirt-mit' },
+  { id: 'real-tee-cc0', name: 'REALISTIC T-SHIRT', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'tee-crew', model: 'tshirt-cc0' },
   // T-shirts (names/sub-titles follow the Models catalogue in t17.pdf)
   { id: 'tee-crew', name: 'T-SHIRT FLAT', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
   { id: 'tee-draped', name: 'T-SHIRT DRAPED', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },

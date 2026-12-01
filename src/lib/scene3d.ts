@@ -2,8 +2,10 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
-import { Pattern, getPattern, layoutFor } from './garments';
-import { Part, buildParts, displace, panelPoint } from './mesh';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { Pattern, getGarment, getPattern, layoutFor } from './garments';
+import { Part, buildParts, displace, panelPoint, placement } from './mesh';
+import { MODEL_URLS } from './models';
 import { MATERIALS, Settings } from './types';
 import { mix } from './draw';
 
@@ -176,13 +178,18 @@ export class Scene3D {
   }
 
   // ------------------------------------------------------------------ garment
+  loadToken = 0;
+
   setGarment(id: string) {
     const pat = getPattern(id);
     this.pat = pat;
     this.clearItems();
+    const token = ++this.loadToken;
     const lo = layoutFor(pat, 'outside'), li = layoutFor(pat, 'inside');
     this.layoutSize = { w: lo.w, h: lo.h };
-    const parts = buildParts(pat, lo, li);
+    const model = getGarment(id).model;
+    if (model && MODEL_URLS[model]) this.loadRealistic(MODEL_URLS[model], pat, lo, token);
+    const parts = model ? [] : buildParts(pat, lo, li);
     for (const part of parts) {
       const geo = new THREE.BufferGeometry();
       const pos = new Float32Array(part.base);
@@ -219,6 +226,77 @@ export class Scene3D {
     this.lastLabelKey = '';
     if (this.settings) this.applySettings(this.settings, this.flat, this.quality);
     this.dirty = true;
+  }
+
+  /**
+   * Realistic GLB garment. Its vertices are scaled to centimetres and given new UVs that point back into the
+   * pattern atlas, so the same prints and layers appear on the model (front panel for +z, back panel for -z).
+   */
+  loadRealistic(url: string, pat: Pattern, lo: ReturnType<typeof layoutFor>, token: number) {
+    new GLTFLoader().load(url, (gltf) => {
+      if (token !== this.loadToken) return;
+      let src: THREE.Mesh | null = null;
+      gltf.scene.updateMatrixWorld(true);
+      gltf.scene.traverse((o) => { if (!src && (o as THREE.Mesh).isMesh) src = o as THREE.Mesh; });
+      if (!src) return;
+      const m = src as THREE.Mesh;
+      const sp = m.geometry.attributes.position as THREE.BufferAttribute;
+      const n = sp.count;
+      // world-space vertices in centimetres (glTF is metres)
+      const P = new Float32Array(n * 3);
+      const v = new THREE.Vector3();
+      for (let i = 0; i < n; i++) {
+        v.fromBufferAttribute(sp, i).applyMatrix4(m.matrixWorld).multiplyScalar(100);
+        P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+      }
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      for (let i = 0; i < n; i++) {
+        x0 = Math.min(x0, P[i * 3]); x1 = Math.max(x1, P[i * 3]);
+        y0 = Math.min(y0, P[i * 3 + 1]); y1 = Math.max(y1, P[i * 3 + 1]);
+        z0 = Math.min(z0, P[i * 3 + 2]); z1 = Math.max(z1, P[i * 3 + 2]);
+      }
+      const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, top = y1;
+      const front = pat.front, back = pat.back;
+      const poFront = placement(lo);
+      const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+      for (let i = 0; i < n; i++) {
+        const X = P[i * 3], Y = P[i * 3 + 1], Z = P[i * 3 + 2];
+        // centre horizontally, neck at y = 0 (pattern convention: y grows downward through -ly)
+        pos[i * 3] = X - cx; pos[i * 3 + 1] = Y - top; pos[i * 3 + 2] = Z - cz;
+        const isFront = Z - cz >= 0;
+        const P2 = isFront ? front : back;
+        const sx = P2.W / Math.max(1e-3, x1 - x0), sy = P2.H / Math.max(1e-3, top - y0);
+        const lx = isFront ? P2.W / 2 + (X - cx) * sx : P2.W / 2 - (X - cx) * sx;
+        const ly = (top - Y) * sy;
+        // clamp to the panel so sleeves / collar sample the fabric edge instead of empty atlas space
+        const [u, w] = poFront(isFront ? 'front' : 'back', Math.min(P2.W, Math.max(0, lx)), Math.min(P2.H, Math.max(0, ly)));
+        uv[i * 2] = u; uv[i * 2 + 1] = w;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+      const col = new Float32Array(n * 3).fill(1);
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      if (m.geometry.index) geo.setIndex(m.geometry.index.clone());
+      // keep the model's own normals (hard seams stay sharp); fall back to computed ones
+      const srcN = m.geometry.attributes.normal as THREE.BufferAttribute | undefined;
+      if (srcN) {
+        const NN = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) {
+          v.fromBufferAttribute(srcN, i).transformDirection(m.matrixWorld);
+          NN[i * 3] = v.x; NN[i * 3 + 1] = v.y; NN[i * 3 + 2] = v.z;
+        }
+        geo.setAttribute('normal', new THREE.BufferAttribute(NN, 3));
+      } else geo.computeVertexNormals();
+      const outer = new THREE.Mesh(geo, this.matOut);
+      outer.frustumCulled = false;
+      outer.castShadow = true;
+      this.garment.add(outer);
+      this.items.push({ part: null as unknown as Part, outer, inner: null, geo, gi: null });
+      this.lastLabelKey = '';
+      if (this.settings) this.applySettings(this.settings, this.flat, this.quality);
+      this.dirty = true;
+    }, undefined, (err) => { console.error('Realistic model failed to load', err); });
   }
 
   addHood(pat: Pattern, lo: ReturnType<typeof layoutFor>) {
