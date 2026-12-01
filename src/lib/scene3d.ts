@@ -235,20 +235,40 @@ export class Scene3D {
   loadRealistic(url: string, pat: Pattern, lo: ReturnType<typeof layoutFor>, token: number) {
     new GLTFLoader().load(url, (gltf) => {
       if (token !== this.loadToken) return;
-      let src: THREE.Mesh | null = null;
       gltf.scene.updateMatrixWorld(true);
-      gltf.scene.traverse((o) => { if (!src && (o as THREE.Mesh).isMesh) src = o as THREE.Mesh; });
-      if (!src) return;
-      const m = src as THREE.Mesh;
-      const sp = m.geometry.attributes.position as THREE.BufferAttribute;
-      const n = sp.count;
-      // world-space vertices in centimetres (glTF is metres)
-      const P = new Float32Array(n * 3);
+      // merge every mesh in the file (shirts often ship as several parts) into world space, in centimetres
+      const posParts: number[][] = [], nrmParts: number[][] = [], idxParts: number[][] = [];
+      let base = 0;
       const v = new THREE.Vector3();
-      for (let i = 0; i < n; i++) {
-        v.fromBufferAttribute(sp, i).applyMatrix4(m.matrixWorld).multiplyScalar(100);
-        P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
-      }
+      gltf.scene.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        const sp = mesh.geometry.attributes.position as THREE.BufferAttribute;
+        const sn = mesh.geometry.attributes.normal as THREE.BufferAttribute | undefined;
+        const cnt = sp.count;
+        const P = new Array<number>(cnt * 3), N = new Array<number>(cnt * 3);
+        for (let i = 0; i < cnt; i++) {
+          v.fromBufferAttribute(sp, i).applyMatrix4(mesh.matrixWorld).multiplyScalar(100);
+          P[i * 3] = v.x; P[i * 3 + 1] = v.y; P[i * 3 + 2] = v.z;
+          if (sn) {
+            v.fromBufferAttribute(sn, i).transformDirection(mesh.matrixWorld);
+            N[i * 3] = v.x; N[i * 3 + 1] = v.y; N[i * 3 + 2] = v.z;
+          } else { N[i * 3] = 0; N[i * 3 + 1] = 1; N[i * 3 + 2] = 0; }
+        }
+        posParts.push(P); nrmParts.push(N);
+        const ix = mesh.geometry.index ? Array.from(mesh.geometry.index.array) : Array.from({ length: cnt }, (_, i) => i);
+        idxParts.push(ix.map((k) => k + base));
+        base += cnt;
+      });
+      if (base === 0) return;
+      const n = base;
+      const P = new Float32Array(n * 3), NN = new Float32Array(n * 3);
+      let o = 0;
+      for (const part of posParts) { P.set(part, o); o += part.length; }
+      o = 0;
+      for (const part of nrmParts) { NN.set(part, o); o += part.length; }
+      const idxAll: number[] = [];
+      for (const part of idxParts) for (const k of part) idxAll.push(k);
       let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
       for (let i = 0; i < n; i++) {
         x0 = Math.min(x0, P[i * 3]); x1 = Math.max(x1, P[i * 3]);
@@ -275,19 +295,9 @@ export class Scene3D {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-      const col = new Float32Array(n * 3).fill(1);
-      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
-      if (m.geometry.index) geo.setIndex(m.geometry.index.clone());
-      // keep the model's own normals (hard seams stay sharp); fall back to computed ones
-      const srcN = m.geometry.attributes.normal as THREE.BufferAttribute | undefined;
-      if (srcN) {
-        const NN = new Float32Array(n * 3);
-        for (let i = 0; i < n; i++) {
-          v.fromBufferAttribute(srcN, i).transformDirection(m.matrixWorld);
-          NN[i * 3] = v.x; NN[i * 3 + 1] = v.y; NN[i * 3 + 2] = v.z;
-        }
-        geo.setAttribute('normal', new THREE.BufferAttribute(NN, 3));
-      } else geo.computeVertexNormals();
+      geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(n * 3).fill(1), 3));
+      geo.setIndex(idxAll.length > 65535 ? new THREE.Uint32BufferAttribute(idxAll, 1) : new THREE.Uint16BufferAttribute(idxAll, 1));
+      geo.setAttribute('normal', new THREE.BufferAttribute(NN, 3));
       // open fronts, hoods and cuffs need both faces; keep the fabric look of the pattern material
       const realMat = this.matOut.clone();
       realMat.side = THREE.DoubleSide;

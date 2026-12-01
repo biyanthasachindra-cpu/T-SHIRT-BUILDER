@@ -7,6 +7,10 @@ import jacketCc0 from '../assets/models/jacket-cc0.glb?url';
 import trenchcoatCc0 from '../assets/models/trenchcoat-cc0.glb?url';
 import jeansCc0 from '../assets/models/jeans-cc0.glb?url';
 import shortsCc0 from '../assets/models/shorts-cc0.glb?url';
+import dressCc0 from '../assets/models/dress-cc0.glb?url';
+import skirtCc0 from '../assets/models/skirt-cc0.glb?url';
+import shirtParzival from '../assets/models/shirt-parzival.glb?url';
+import suitSiddu from '../assets/models/suit-siddu.glb?url';
 
 export const MODEL_URLS: Record<string, string> = {
   'tshirt-mit': tshirtMit,
@@ -17,4 +21,8 @@ export const MODEL_URLS: Record<string, string> = {
   'trenchcoat-cc0': trenchcoatCc0,
   'jeans-cc0': jeansCc0,
   'shorts-cc0': shortsCc0,
+  'dress-cc0': dressCc0,
+  'skirt-cc0': skirtCc0,
+  'shirt-parzival': shirtParzival,
+  'suit-siddu': suitSiddu,
 };
