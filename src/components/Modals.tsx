@@ -1,17 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon, Modal, Segmented, Toggle } from './ui';
 import { changeGarment, setUI, toast, useDoc, useUI } from '../lib/store';
-import { GARMENTS, getPattern, layoutFor } from '../lib/garments';
+import { GARMENTS } from '../lib/garments';
+import { cachedThumb, garmentThumb } from '../lib/thumbs';
 import { catalogRender, CatalogOpts } from '../lib/actions';
 
-function Mini({ id, color }: { id: string; color: string }) {
-  const L = useMemo(() => layoutFor(getPattern(id), 'outside'), [id]);
+function Thumb({ id }: { id: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [src, setSrc] = useState<string | null>(cachedThumb(id));
+  useEffect(() => {
+    if (src) return;
+    const el = ref.current;
+    let alive = true;
+    const io = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      io.disconnect();
+      garmentThumb(id).then((u) => alive && setSrc(u)).catch(() => {});
+    }, { rootMargin: '120px' });
+    if (el) io.observe(el);
+    return () => { alive = false; io.disconnect(); };
+  }, [id, src]);
   return (
-    <svg viewBox={`${L.x - 2} ${L.y + 3} ${L.w + 4} ${L.h - 8}`} className="h-full w-full">
-      {L.pieces.map((p, i) => (
-        <polygon key={i} points={p.poly.map((q) => `${p.ox + q.x},${p.oy + q.y}`).join(' ')} fill={color} stroke="rgba(255,255,255,.35)" strokeWidth={0.5} />
-      ))}
-    </svg>
+    <div ref={ref} className="h-full w-full">
+      {src ? <img src={src} alt="" className="h-full w-full object-contain" draggable={false} />
+        : <div className="grid h-full place-items-center text-[11px] text-[var(--muted)]">Rendering 3D…</div>}
+    </div>
   );
 }
 
@@ -34,7 +47,7 @@ function Garments() {
             onClick={() => { changeGarment(g.id); setUI({ modal: null }); toast(`${g.name} · ${g.sub}`); }}
             className={'flex flex-col rounded-2xl border p-3 text-left transition hover:border-[var(--accent)] hover:bg-[var(--panel2)] ' + (doc.garmentId === g.id ? 'border-[var(--accent)] bg-[var(--accent-soft)]' : 'border-[var(--border)]')}
           >
-            <div className="mb-2.5 h-[110px] rounded-xl bg-[var(--panel2)] p-2"><Mini id={g.id} color={doc.settings.fabricColor} /></div>
+            <div className="mb-2.5 h-[120px] overflow-hidden rounded-xl bg-[#2f4a3a] p-1"><Thumb id={g.id} /></div>
             <div className="text-[13.5px] font-extrabold tracking-wide text-[var(--accent-text)]">{g.name}</div>
             <div className="text-[12.5px] text-[var(--muted)]">{g.sub}</div>
           </button>

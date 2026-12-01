@@ -179,6 +179,8 @@ export class Scene3D {
 
   // ------------------------------------------------------------------ garment
   loadToken = 0;
+  /** token of the last realistic model that finished loading (thumbnails wait for it) */
+  loadedToken = 0;
 
   setGarment(id: string) {
     const pat = getPattern(id);
@@ -306,6 +308,7 @@ export class Scene3D {
       outer.castShadow = true;
       this.garment.add(outer);
       this.items.push({ part: null as unknown as Part, outer, inner: null, geo, gi: null });
+      this.loadedToken = token;
       this.lastLabelKey = '';
       if (this.settings) this.applySettings(this.settings, this.flat, this.quality);
       this.dirty = true;
