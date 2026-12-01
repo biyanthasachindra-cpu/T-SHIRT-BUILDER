@@ -60,9 +60,10 @@ export default function ViewerPanel() {
     const st = d.settings;
     const designKey = [st.fabricColor, st.colorMode, st.color2, st.gradAngle, st.wash, st.labelColor, st.brightness, st.contrast].join('|');
     let garmentChanged = false;
-    const gk = d.garmentId + '|' + (st.mesh3d === 'pattern' ? 'pattern' : 'realistic');
+    const shape = st.mesh3d === 'realistic' ? 'realistic' : 'pattern';
+    const gk = d.garmentId + '|' + shape;
     if (p.g !== gk) {
-      s.setGarment(d.garmentId, st.mesh3d === 'pattern' ? 'pattern' : 'realistic');
+      s.setGarment(d.garmentId, shape);
       if (!p.ready) { s.frame(getPattern(d.garmentId)); s.initCamera(); }
       else s.goTo(s.presetSpherical('front'));
       p.g = gk; garmentChanged = true;

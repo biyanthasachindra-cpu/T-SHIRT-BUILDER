@@ -300,7 +300,7 @@ function SceneTab() {
         <SectionTitle>{t('3D model')}</SectionTitle>
         <Segmented
           options={[{ id: 'realistic', label: t('Realistic') }, { id: 'pattern', label: t('Pattern mesh') }]}
-          value={s.mesh3d === 'pattern' ? 'pattern' : 'realistic'}
+          value={s.mesh3d === 'realistic' ? 'realistic' : 'pattern'}
           onChange={(v) => set({ mesh3d: v })}
         />
         <div className="mt-2 text-[12px] leading-relaxed text-[var(--muted)]">

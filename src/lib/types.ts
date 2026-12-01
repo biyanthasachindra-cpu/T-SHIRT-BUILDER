@@ -86,7 +86,7 @@ export interface Settings {
   backdropBrightness: number;
   backdropContrast: number;
   hanger: boolean;
-  /** 3D shape for catalogue garments: licensed realistic model (default) or the pattern-built mesh */
+  /** 3D shape for catalogue garments: the pattern-built mesh (default) or the licensed realistic model */
   mesh3d: 'realistic' | 'pattern';
   hangerColor: string;
   neckLabel: boolean;
@@ -137,7 +137,7 @@ export const FACTORY: Settings = {
   backdropBrightness: 1,
   backdropContrast: 1,
   hanger: true,
-  mesh3d: 'realistic',
+  mesh3d: 'pattern',
   hangerColor: '#f4f4f1',
   neckLabel: false,
   labelShape: 'Small woven',
