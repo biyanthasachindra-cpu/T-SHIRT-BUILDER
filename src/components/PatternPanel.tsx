@@ -53,7 +53,8 @@ export default function PatternPanel() {
   // ------------------------------------------------------------------ fit
   useEffect(() => {
     if (size.w < 50) return;
-    const aw = size.w - RL - 100, ah = size.h - RT - 120;
+    // leave room for the floating tool rail (left) and zoom bar (bottom) like the reference
+    const aw = size.w - RL - 150, ah = size.h - RT - 170;
     const z = Math.max(0.15, Math.min(4, Math.min(aw / (layout.w * BASE), ah / (layout.h * BASE))));
     const sc = BASE * z;
     const cx = RL + (size.w - RL) / 2 + 24, cy = RT + (size.h - RT) / 2 - 10;
