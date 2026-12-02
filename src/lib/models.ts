@@ -14,6 +14,7 @@ import suitSiddu from '../assets/models/suit-siddu.glb?url';
 import tshirtPoly from '../assets/models/tshirt-poly.glb?url';
 import lsPoly from '../assets/models/ls-poly.glb?url';
 import tankPoly from '../assets/models/tank-poly.glb?url';
+import hoodieCb from '../assets/models/hoodie-criticberlin.glb?url';
 
 export const MODEL_URLS: Record<string, string> = {
   'tshirt-mit': tshirtMit,
@@ -31,6 +32,7 @@ export const MODEL_URLS: Record<string, string> = {
   'tshirt-poly': tshirtPoly,
   'ls-poly': lsPoly,
   'tank-poly': tankPoly,
+  'hoodie-criticberlin': hoodieCb,
 };
 
 /** Licensed realistic model used for a catalogue garment (by its 2D pattern kind). Approximate where no exact match exists. */

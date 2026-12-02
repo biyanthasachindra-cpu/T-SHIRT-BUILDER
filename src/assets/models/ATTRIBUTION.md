@@ -33,8 +33,14 @@ The repository code is GPL-3.0-or-later and is not included here.
 - `ls-poly.glb`, `tank-poly.glb` — derived from `tshirt-poly.glb` by this project: long-sleeve (sleeves stretched)
   and tank (sleeves pulled in). Same rights basis as `tshirt-poly.glb`.
 
+## Owner-reported commercial licence (written grant not in the repository)
+- `hoodie-criticberlin.glb` — hoodie.glb from https://github.com/criticberlin/3D_Clothes_Project (models/hoodie.glb).
+  The repository has no licence file. The project owner reported holding a commercial licence from the author.
+  Keep the written grant with the project; it is not verified here. Optimised to about 75k triangles, textures removed.
+
 ## Not used
-- No licence file in the repository: criticberlin/3D_Clothes_Project (tshirt.glb, hoodie.glb),
+- criticberlin/3D_Clothes_Project tshirt.glb: identical to tshirt-mit.glb, so not added twice.
+- No licence file in the repository: criticberlin/3D_Clothes_Project (see above),
   SehajDeepSingh26/3-D-T-shirt-Design (shirt_baked.glb).
 - Not garments: Siddu7077/3D-model rbb.glb (a human body), AvatarParzival shirt1.glb (same geometry as shirt.glb,
   not duplicated).
