@@ -452,6 +452,16 @@ export class Scene3D {
     };
     this.outCanvas = copy(out, this.outCanvas, 'out');
     this.inCanvas = copy(inn, this.inCanvas, 'in');
+    // always re-point every material at the current textures and flag them, so edits to
+    // existing layers (text, colour, position) reach realistic models whose materials are clones
+    this.matOut.map = this.outTex; this.matIn.map = this.inTex;
+    for (const it of this.items) {
+      const m = it.outer.material as THREE.MeshPhysicalMaterial;
+      if (m !== this.matOut && m !== this.matIn) { m.map = this.outTex; m.needsUpdate = true; }
+    }
+    if (this.outTex) this.outTex.needsUpdate = true;
+    if (this.inTex) this.inTex.needsUpdate = true;
+    this.matOut.needsUpdate = true; this.matIn.needsUpdate = true;
     this.dirty = true;
   }
 

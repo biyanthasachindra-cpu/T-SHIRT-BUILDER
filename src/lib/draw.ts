@@ -297,6 +297,16 @@ export function shapePath(ctx: CanvasRenderingContext2D, kind: string, w: number
   }
 }
 
+// Text drawn before its web font has loaded uses a fallback; redraw once the font is ready.
+const fontRequests = new Set<string>();
+function requestFont(l: Layer) {
+  if (!l.font || typeof document === 'undefined' || !document.fonts) return;
+  const key = `${l.italic ? 'italic ' : ''}${l.bold ? 'bold ' : ''}40px "${l.font}"`;
+  if (fontRequests.has(key)) return;
+  fontRequests.add(key);
+  document.fonts.load(key).then(() => imgListeners.forEach((f) => f()), () => undefined);
+}
+
 export function drawLayer(ctx: CanvasRenderingContext2D, l: Layer) {
   ctx.save();
   ctx.translate(l.x, l.y);
@@ -308,6 +318,7 @@ export function drawLayer(ctx: CanvasRenderingContext2D, l: Layer) {
     if (img) drawImageLayer(ctx, l, img);
   } else if (l.kind === 'text') {
     const size = l.size || 6;
+    requestFont(l);
     ctx.font = fontString(l, size);
     ctx.letterSpacing = `${(l.letterSpacing || 0) * size}px`;
     ctx.textBaseline = 'middle';
