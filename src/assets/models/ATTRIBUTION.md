@@ -33,6 +33,12 @@ The repository code is GPL-3.0-or-later and is not included here.
 - `ls-poly.glb`, `tank-poly.glb` — derived from `tshirt-poly.glb` by this project: long-sleeve (sleeves stretched)
   and tank (sleeves pulled in). Same rights basis as `tshirt-poly.glb`.
 
+## CC0-1.0 additions (CharacterCreator output/)
+- `cc-boots.glb` — clothing_boots.glb (MakeHuman shoes03, CC0). `cc-shoes.glb` — clothing_shoes.glb (shoes01, CC0).
+- `cc-bra.glb` — clothing_bra.glb (project-original, CC0). `cc-briefs.glb` — clothing_briefs.glb (project-original).
+- `cc-panties.glb` — clothing_panties.glb (project-original).
+Optimised to about 500-1,600 triangles, textures removed.
+
 ## Owner-reported commercial licence (written grant not in the repository)
 - `hoodie-criticberlin.glb` — hoodie.glb from https://github.com/criticberlin/3D_Clothes_Project (models/hoodie.glb).
   The repository has no licence file. The project owner reported holding a commercial licence from the author.

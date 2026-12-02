@@ -15,6 +15,11 @@ import tshirtPoly from '../assets/models/tshirt-poly.glb?url';
 import lsPoly from '../assets/models/ls-poly.glb?url';
 import tankPoly from '../assets/models/tank-poly.glb?url';
 import hoodieCb from '../assets/models/hoodie-criticberlin.glb?url';
+import ccBoots from '../assets/models/cc-boots.glb?url';
+import ccShoes from '../assets/models/cc-shoes.glb?url';
+import ccBra from '../assets/models/cc-bra.glb?url';
+import ccBriefs from '../assets/models/cc-briefs.glb?url';
+import ccPanties from '../assets/models/cc-panties.glb?url';
 
 export const MODEL_URLS: Record<string, string> = {
   'tshirt-mit': tshirtMit,
@@ -33,6 +38,11 @@ export const MODEL_URLS: Record<string, string> = {
   'ls-poly': lsPoly,
   'tank-poly': tankPoly,
   'hoodie-criticberlin': hoodieCb,
+  'cc-boots': ccBoots,
+  'cc-shoes': ccShoes,
+  'cc-bra': ccBra,
+  'cc-briefs': ccBriefs,
+  'cc-panties': ccPanties,
 };
 
 /** Licensed realistic model used for a catalogue garment (by its 2D pattern kind). Approximate where no exact match exists. */

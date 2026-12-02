@@ -69,6 +69,11 @@ export const GARMENTS: GarmentDef[] = [
   { id: 'real-ls-poly', name: 'REALISTIC LONG SLEEVE TEE', sub: 'Converted 3D model · Poly base', category: 'Realistic', family: 'tee', kind: 'long', model: 'ls-poly' },
   { id: 'real-tank-poly', name: 'REALISTIC TANK', sub: 'Converted 3D model · Poly base', category: 'Realistic', family: 'tee', kind: 'tank', model: 'tank-poly' },
   { id: 'real-hoodie-cb', name: 'REALISTIC HOODIE', sub: 'Textured 3D model · criticberlin (owner-reported licence)', category: 'Realistic', family: 'tee', kind: 'hoodie', model: 'hoodie-criticberlin' },
+  { id: 'real-boots-cc0', name: 'REALISTIC BOOTS', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'pants', model: 'cc-boots' },
+  { id: 'real-shoes-cc0', name: 'REALISTIC SHOES', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'pants', model: 'cc-shoes' },
+  { id: 'real-bra-cc0', name: 'REALISTIC BRA', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'tee-women', model: 'cc-bra' },
+  { id: 'real-briefs-cc0', name: 'REALISTIC BRIEFS', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'shorts', model: 'cc-briefs' },
+  { id: 'real-panties-cc0', name: 'REALISTIC PANTIES', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'shorts', model: 'cc-panties' },
   { id: 'real-suit-siddu', name: 'REALISTIC SHORT TROUSERS', sub: "Men's suit short pant · MIT", category: 'Realistic', family: 'tee', kind: 'long', model: 'suit-siddu' },
   // T-shirts (names/sub-titles follow the Models catalogue in t17.pdf)
   { id: 'tee-crew', name: 'T-SHIRT FLAT', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },
