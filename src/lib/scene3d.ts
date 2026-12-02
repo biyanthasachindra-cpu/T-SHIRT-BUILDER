@@ -80,6 +80,9 @@ export class Scene3D {
   knit = knitTexture();
   outTex: THREE.CanvasTexture | null = null;
   inTex: THREE.CanvasTexture | null = null;
+  /** realistic models: inside-facing material and its texture (uses UV channel 1 = inside layout) */
+  realInner: THREE.MeshPhysicalMaterial | null = null;
+  inRealTex: THREE.CanvasTexture | null = null;
   outCanvas: HTMLCanvasElement | null = null;
   inCanvas: HTMLCanvasElement | null = null;
   matOut: THREE.MeshPhysicalMaterial;
@@ -282,7 +285,8 @@ export class Scene3D {
       const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, top = y1;
       const front = pat.front, back = pat.back;
       const poFront = placement(lo);
-      const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2);
+      const poIn = placement(layoutFor(pat, 'inside'));
+      const pos = new Float32Array(n * 3), uv = new Float32Array(n * 2), uv1 = new Float32Array(n * 2);
       for (let i = 0; i < n; i++) {
         const X = P[i * 3], Y = P[i * 3 + 1], Z = P[i * 3 + 2];
         // centre horizontally, neck at y = 0 (pattern convention: y grows downward through -ly)
@@ -293,8 +297,12 @@ export class Scene3D {
         const lx = isFront ? P2.W / 2 + (X - cx) * sx : P2.W / 2 - (X - cx) * sx;
         const ly = (top - Y) * sy;
         // clamp to the panel so sleeves / collar sample the fabric edge instead of empty atlas space
-        const [u, w] = poFront(isFront ? 'front' : 'back', Math.min(P2.W, Math.max(0, lx)), Math.min(P2.H, Math.max(0, ly)));
+        const cl = Math.min(P2.W, Math.max(0, lx)), ct = Math.min(P2.H, Math.max(0, ly));
+        const [u, w] = poFront(isFront ? 'front' : 'back', cl, ct);
         uv[i * 2] = u; uv[i * 2 + 1] = w;
+        // the same surface seen from inside maps into the inside layout (UV channel 1)
+        const [u1, w1] = poIn(isFront ? 'front' : 'back', cl, ct);
+        uv1[i * 2] = u1; uv1[i * 2 + 1] = w1;
       }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -303,12 +311,29 @@ export class Scene3D {
       geo.setIndex(idxAll.length > 65535 ? new THREE.Uint32BufferAttribute(idxAll, 1) : new THREE.Uint16BufferAttribute(idxAll, 1));
       geo.setAttribute('normal', new THREE.BufferAttribute(NN, 3));
       // open fronts, hoods and cuffs need both faces; keep the fabric look of the pattern material
+      geo.setAttribute('uv1', new THREE.BufferAttribute(uv1, 2));
+      // outside faces show the outside print; inside faces (seen through the neck / open front) show the inside print.
+      // Together they cover every face once, like a double-sided surface with a print on each side.
       const realMat = this.matOut.clone();
-      realMat.side = THREE.DoubleSide;
+      realMat.side = THREE.FrontSide;
       const outer = new THREE.Mesh(geo, realMat);
       outer.frustumCulled = false;
       outer.castShadow = true;
       this.garment.add(outer);
+      if (!this.inRealTex) {
+        this.inRealTex = new THREE.CanvasTexture(this.inCanvas ?? document.createElement('canvas'));
+        this.inRealTex.colorSpace = THREE.SRGBColorSpace;
+        this.inRealTex.anisotropy = 8;
+        this.inRealTex.channel = 1;
+      }
+      const innerMat = this.matOut.clone();
+      innerMat.map = this.inRealTex;
+      innerMat.side = THREE.BackSide;
+      const inner = new THREE.Mesh(geo, innerMat);
+      inner.frustumCulled = false;
+      this.garment.add(inner);
+      this.realInner = innerMat;
+      this.inRealTex.needsUpdate = true;
       this.items.push({ part: null as unknown as Part, outer, inner: null, geo, gi: null });
       this.loadedToken = token;
       this.lastLabelKey = '';
@@ -461,6 +486,8 @@ export class Scene3D {
     }
     if (this.outTex) this.outTex.needsUpdate = true;
     if (this.inTex) this.inTex.needsUpdate = true;
+    if (this.inRealTex) { this.inRealTex.image = this.inCanvas; this.inRealTex.needsUpdate = true; }
+    if (this.realInner) { this.realInner.map = this.inRealTex; this.realInner.needsUpdate = true; }
     this.matOut.needsUpdate = true; this.matIn.needsUpdate = true;
     this.dirty = true;
   }
