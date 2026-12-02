@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Icon, SliderRow, ToggleRow } from './ui';
 import { useDoc, useUI, setUI, updateLayer } from '../lib/store';
-import { PLACE_PRESETS, placeLayer, deleteLayer, duplicateLayer, resetCrop, trimEmpty } from '../lib/actions';
+import { PLACE_PRESETS, placeLayer, deleteLayer, duplicateLayer, resetCrop, trimEmpty, vectorizeLayer, upscaleLayer, restoreOriginal } from '../lib/actions';
 import { TEXTCOLORS } from './ArtworkControls';
 import { Swatches } from './ui';
 
@@ -36,11 +36,17 @@ export default function SelectedItemPanel() {
             <button className={btn} onClick={() => duplicateLayer(l.id)}>Copy</button>
             <button className={btn + ' !text-red-400'} onClick={() => deleteLayer(l.id)}>Delete</button>
           </div>
-          <div className="grid grid-cols-2 gap-1.5 opacity-60">
-            <button className={btn} disabled title="Needs an account (coming soon)">Vectorize</button>
-            <button className={btn} disabled title="Needs an account (coming soon)">Upscale</button>
-          </div>
-          <div className="text-center text-[11.5px] text-[var(--muted)]">Vectorize and upscale need an account and are coming soon.</div>
+          {isImage && (
+            <>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button className={btn + (l.vector ? ' on' : '')} onClick={() => vectorizeLayer(l.id)} title="Trace to flat colour areas (SVG)">Vectorize</button>
+                <button className={btn + (l.upscale && l.upscale > 1 ? ' on' : '')} onClick={() => upscaleLayer(l.id, 2)} title="Resample to 2× the pixels">Upscale 2×</button>
+                <button className={btn} onClick={() => upscaleLayer(l.id, 4)} title="Resample to 4× the pixels">Upscale 4×</button>
+                <button className={btn} disabled={!l.base} onClick={() => restoreOriginal(l.id)} title="Go back to the original image">Restore original</button>
+              </div>
+              <div className="text-[11.5px] leading-snug text-[var(--muted)]">Vectorize traces flat colour areas. Upscale resamples to more pixels for print; it does not add new detail.</div>
+            </>
+          )}
 
           {isImage && cropOpen && (
             <div className="flex flex-col gap-2 rounded-xl border border-[var(--border)] p-2.5">
@@ -65,9 +71,11 @@ export default function SelectedItemPanel() {
             </>
           )}
 
-          <div className="grid grid-cols-2 gap-1.5 opacity-60">
-            <button className={btn} disabled title="Pro feature (coming soon)">Halftone · Pro</button>
-            <button className={btn} disabled title="Coming soon">Wrap over seams</button>
+          <div className="grid grid-cols-2 gap-1.5">
+            {isImage ? (
+              <button className={btn + (l.halftone ? ' on' : '')} onClick={() => updateLayer(l.id, { halftone: !l.halftone }, 'ht:' + l.id)} title="Dot screen print effect">Halftone</button>
+            ) : <span />}
+            <button className={btn + (l.wrap ? ' on' : '')} onClick={() => updateLayer(l.id, { wrap: !l.wrap }, 'wrap:' + l.id)} title="Let the artwork run across seams onto neighbouring pieces">Wrap over seams</button>
           </div>
 
           <div className="text-[12.5px] text-[var(--muted)]">Place at</div>

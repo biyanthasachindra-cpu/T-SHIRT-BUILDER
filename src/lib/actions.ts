@@ -1,4 +1,5 @@
 import JSZip from 'jszip';
+import ImageTracer from 'imagetracerjs';
 import { jsPDF } from 'jspdf';
 import { Doc, FACTORY, Layer, ShapeKind } from './types';
 import { getState, newId, replaceDoc, setDoc, setUI, toast, updateLayer } from './store';
@@ -142,6 +143,71 @@ export function trimEmpty(id: string) {
   if (maxX < 0) { toast('Nothing to trim: the image is fully transparent', 'err'); return; }
   const crop = { l: minX / w, r: (w - 1 - maxX) / w, t: minY / h, b: (h - 1 - maxY) / h };
   updateLayer(id, { crop }, 'crop:' + id);
+}
+
+// ------------------------------------------------------------------ vectorize / upscale
+const svgUrl = (svg: string) => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+
+/** Traces an image layer to flat colour regions (SVG), then re-renders it from that SVG. */
+export async function vectorizeLayer(id: string) {
+  const l = getState().doc.layers.find((x) => x.id === id);
+  if (!l || l.kind !== 'image' || !l.src) return;
+  const base = l.base || l.src;
+  try {
+    const img = await loadImage(base);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const k = Math.min(1, 1200 / Math.max(iw, ih));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(iw * k)); c.height = Math.max(1, Math.round(ih * k));
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const data = g.getImageData(0, 0, c.width, c.height);
+    const svg = ImageTracer.imagedataToSVG(data, { numberofcolors: 8, colorsampling: 2, ltres: 1, qtres: 1, pathomit: 8, roundcoords: 1, scale: 1 });
+    const url = svgUrl(svg);
+    await loadImage(url);
+    updateLayer(id, { src: url, base, vector: true }, 'vec:' + id);
+    toast('Vectorized: traced to flat colour areas');
+  } catch {
+    toast('Could not vectorize this image', 'err');
+  }
+}
+
+/** Resamples an image layer to a larger bitmap (step-down, high quality). Not an AI upscaler. */
+export async function upscaleLayer(id: string, factor: 2 | 4) {
+  const l = getState().doc.layers.find((x) => x.id === id);
+  if (!l || l.kind !== 'image' || !l.src) return;
+  const base = l.base || l.src;
+  try {
+    const img = await loadImage(base);
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const k = Math.min(factor, 4096 / Math.max(iw, ih));
+    let cur = document.createElement('canvas');
+    cur.width = iw; cur.height = ih;
+    cur.getContext('2d')!.drawImage(img, 0, 0);
+    // step up in 2x stages for smoother enlargement
+    let scale = 1;
+    while (scale * 2 <= k + 1e-6) {
+      const n = document.createElement('canvas');
+      n.width = cur.width * 2; n.height = cur.height * 2;
+      const ng = n.getContext('2d')!;
+      ng.imageSmoothingEnabled = true; ng.imageSmoothingQuality = 'high';
+      ng.drawImage(cur, 0, 0, n.width, n.height);
+      cur = n; scale *= 2;
+    }
+    const url = cur.toDataURL('image/png');
+    await loadImage(url);
+    updateLayer(id, { src: url, base, upscale: scale }, 'up:' + id);
+    toast(`Upscaled to ${cur.width} × ${cur.height} px`);
+  } catch {
+    toast('Could not upscale this image', 'err');
+  }
+}
+
+/** Removes vectorize/upscale and returns the image to its original pixels. */
+export function restoreOriginal(id: string) {
+  const l = getState().doc.layers.find((x) => x.id === id);
+  if (!l || !l.base) return;
+  updateLayer(id, { src: l.base, base: undefined, vector: false, upscale: 1 }, 'restore:' + id);
 }
 
 /** Rotates a layer by a quarter turn (degrees, kept in -180..180). */

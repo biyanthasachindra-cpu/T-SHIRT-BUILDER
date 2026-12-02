@@ -50,7 +50,11 @@ export interface Layer {
   sat?: number; // image saturation, percent (100 = normal)
   tint?: string | null; // image colour fill (keeps transparency)
   crop?: Crop | null; // image crop
-  halftone?: boolean; // halftone dot effect (Pro)
+  halftone?: boolean; // halftone dot effect on an image layer
+  wrap?: boolean; // artwork continues across seams (not clipped to one piece)
+  base?: string; // original image before vectorize/upscale
+  vector?: boolean; // image was vectorized (traced to SVG, then re-rendered)
+  upscale?: number; // resample factor applied to the image (1 = none)
 }
 
 export interface Settings {

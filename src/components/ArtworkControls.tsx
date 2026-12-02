@@ -2,7 +2,7 @@ import { useRef, useState, type MouseEvent as RMouseEvent, type PointerEvent as 
 import { Select, SliderRow, Swatches, ToggleRow } from './ui';
 import { Gradient, GradientStop, Layer, ShapeKind } from '../lib/types';
 import { FONT_NAMES, ensureFont } from '../lib/fonts';
-import { PLACE_PRESETS, placeLayer, resetCrop, trimEmpty } from '../lib/actions';
+import { PLACE_PRESETS, placeLayer, resetCrop, trimEmpty, vectorizeLayer, upscaleLayer, restoreOriginal } from '../lib/actions';
 import { updateLayer } from '../lib/store';
 import { lineHeightOf } from '../lib/draw';
 
@@ -197,10 +197,13 @@ export function ImageControls({ l }: { l: Layer }) {
       <SliderRow label="Bottom" value={c.b * 100} min={0} max={90} step={0.5} onChange={(v) => setCrop('b', v / 100)} format={(v) => Math.round(v) + '%'} />
       <SliderRow label="Left" value={c.l * 100} min={0} max={90} step={0.5} onChange={(v) => setCrop('l', v / 100)} format={(v) => Math.round(v) + '%'} />
       <SliderRow label="Right" value={c.r * 100} min={0} max={90} step={0.5} onChange={(v) => setCrop('r', v / 100)} format={(v) => Math.round(v) + '%'} />
-      <div className="flex flex-wrap gap-2 opacity-60">
-        <button className="chip" disabled title="Needs an account (coming soon)">Vectorize · soon</button>
-        <button className="chip" disabled title="Needs an account (coming soon)">Upscale · soon</button>
-        <button className="chip" disabled title="Pro feature (coming soon)">Halftone · Pro</button>
+      <div className="flex flex-wrap gap-2">
+        <button className={'chip' + (l.halftone ? ' on' : '')} onClick={() => updateLayer(l.id, { halftone: !l.halftone }, 'ht:' + l.id)} title="Dot screen print effect">Halftone</button>
+        <button className={'chip' + (l.vector ? ' on' : '')} onClick={() => vectorizeLayer(l.id)} title="Trace to flat colour areas (SVG)">Vectorize</button>
+        <button className="chip" onClick={() => upscaleLayer(l.id, 2)} title="Resample to 2× the pixels">Upscale 2×</button>
+        <button className="chip" onClick={() => upscaleLayer(l.id, 4)} title="Resample to 4× the pixels">Upscale 4×</button>
+        <button className="chip" disabled={!l.base} onClick={() => restoreOriginal(l.id)}>Restore original</button>
+        <button className={'chip' + (l.wrap ? ' on' : '')} onClick={() => updateLayer(l.id, { wrap: !l.wrap }, 'wrap:' + l.id)} title="Let the artwork run across seams">Wrap over seams</button>
       </div>
     </div>
   );

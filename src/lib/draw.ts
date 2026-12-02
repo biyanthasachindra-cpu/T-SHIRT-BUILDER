@@ -201,6 +201,47 @@ function tintedSource(img: HTMLImageElement, color: string): HTMLCanvasElement {
   return c;
 }
 
+const htCache = new WeakMap<HTMLImageElement, HTMLCanvasElement>();
+/** Renders an image as a halftone: one dot per cell, sized by darkness, in the cell's average colour. */
+function halftoneSource(img: HTMLImageElement): HTMLCanvasElement {
+  const hit = htCache.get(img);
+  if (hit) return hit;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const src = document.createElement('canvas');
+  src.width = iw; src.height = ih;
+  const sg = src.getContext('2d', { willReadFrequently: true })!;
+  sg.drawImage(img, 0, 0);
+  const d = sg.getImageData(0, 0, iw, ih).data;
+  const out = document.createElement('canvas');
+  out.width = iw; out.height = ih;
+  const og = out.getContext('2d')!;
+  const cell = Math.max(4, Math.round(Math.max(iw, ih) / 90));
+  for (let cy = 0; cy < ih; cy += cell) {
+    for (let cx = 0; cx < iw; cx += cell) {
+      let r = 0, g = 0, b = 0, a = 0, n = 0;
+      const ye = Math.min(ih, cy + cell), xe = Math.min(iw, cx + cell);
+      for (let y = cy; y < ye; y++) for (let x = cx; x < xe; x++) {
+        const i = (y * iw + x) * 4;
+        const al = d[i + 3] / 255;
+        r += d[i] * al; g += d[i + 1] * al; b += d[i + 2] * al; a += al; n++;
+      }
+      if (n === 0 || a / n < 0.08) continue;
+      const cover = a / n; // share of the cell that is opaque
+      const rr = r / a, gg = g / a, bb = b / a;
+      const lum = (0.299 * rr + 0.587 * gg + 0.114 * bb) / 255;
+      // dot size follows coverage; darker tones get slightly larger dots (light art still shows)
+      const radius = (cell / 2) * Math.sqrt(cover) * (0.55 + 0.45 * (1 - lum));
+      if (radius < 0.3) continue;
+      og.fillStyle = `rgb(${rr | 0},${gg | 0},${bb | 0})`;
+      og.beginPath();
+      og.arc(cx + cell / 2, cy + cell / 2, radius, 0, Math.PI * 2);
+      og.fill();
+    }
+  }
+  htCache.set(img, out);
+  return out;
+}
+
 /** Draws an image layer with its crop, colour inversion, hue, saturation and tint applied. */
 function drawImageLayer(ctx: CanvasRenderingContext2D, l: Layer, img: HTMLImageElement) {
   const c = l.crop || { l: 0, r: 0, t: 0, b: 0 };
@@ -212,7 +253,7 @@ function drawImageLayer(ctx: CanvasRenderingContext2D, l: Layer, img: HTMLImageE
   if (l.sat !== undefined && l.sat !== 100) filters.push(`saturate(${l.sat}%)`);
   const prev = ctx.filter;
   ctx.filter = filters.length ? filters.join(' ') : 'none';
-  const src: CanvasImageSource = l.tint ? tintedSource(img, l.tint) : img;
+  const src: CanvasImageSource = l.halftone ? halftoneSource(img) : l.tint ? tintedSource(img, l.tint) : img;
   ctx.drawImage(
     src,
     c.l * iw, c.t * ih, keepW * iw, keepH * ih,
@@ -350,6 +391,8 @@ export function drawLayout(ctx: CanvasRenderingContext2D, layout: Layout, s: Set
   const px = 1 / o.scale;
   const wash = washCanvas(s.wash);
   const list = layers.filter((l) => l.visible && l.side === layout.side).reverse(); // bottom of list drawn first
+  const wrapL = list.filter((l) => l.wrap);
+  const normal = list.filter((l) => !l.wrap);
   for (const p of layout.pieces) {
     const fill = fabricFill(ctx, s, p, s.labelColor);
     ctx.save();
@@ -365,7 +408,7 @@ export function drawLayout(ctx: CanvasRenderingContext2D, layout: Layout, s: Set
     ctx.clip();
     if (wash && p.role !== 'label') ctx.drawImage(wash, layout.x, layout.y, layout.w, layout.h);
     const pb = { x0: p.ox, y0: p.oy, x1: p.ox + p.w, y1: p.oy + p.h };
-    for (const l of list) {
+    for (const l of normal) {
       const r = Math.hypot(l.w, l.h) / 2;
       if (l.x + r < pb.x0 || l.x - r > pb.x1 || l.y + r < pb.y0 || l.y - r > pb.y1) continue;
       drawLayer(ctx, l);
@@ -390,6 +433,19 @@ export function drawLayout(ctx: CanvasRenderingContext2D, layout: Layout, s: Set
       ctx.stroke();
       ctx.restore();
     }
+  }
+  if (wrapL.length) {
+    // wrapped layers are clipped to the union of all pieces, so they run across the seams
+    const u = new Path2D();
+    for (const p of layout.pieces) {
+      u.moveTo(p.ox + p.poly[0].x, p.oy + p.poly[0].y);
+      for (let i = 1; i < p.poly.length; i++) u.lineTo(p.ox + p.poly[i].x, p.oy + p.poly[i].y);
+      u.closePath();
+    }
+    ctx.save();
+    ctx.clip(u);
+    for (const l of wrapL) drawLayer(ctx, l);
+    ctx.restore();
   }
   if (o.atlas) return;
   // labels
