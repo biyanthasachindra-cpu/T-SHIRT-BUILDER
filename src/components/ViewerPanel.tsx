@@ -6,6 +6,7 @@ import { getGarment, getPattern, layoutFor } from '../lib/garments';
 import { atlasScale, onImageLoaded, renderAtlas } from '../lib/draw';
 import { drawBackdrop } from '../lib/backdrop';
 import { sceneRef } from '../lib/actions';
+import { exportGarmentGLB } from '../lib/thumbs';
 import { useT } from '../lib/i18n';
 
 export default function ViewerPanel() {
@@ -30,6 +31,8 @@ export default function ViewerPanel() {
     let s: Scene3D;
     try { s = new Scene3D(gl.current); } catch (e) { console.error(e); setFailed(true); return; }
     scene.current = s;
+    // dev-only hook used to export catalogue garments as GLB files (not present in production builds)
+    if (import.meta.env.DEV) (window as unknown as { __bbExport?: unknown }).__bbExport = exportGarmentGLB;
     sceneRef.current = s;
     const el = wrap.current;
     const ro = new ResizeObserver(() => {

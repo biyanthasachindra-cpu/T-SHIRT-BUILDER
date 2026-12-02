@@ -70,3 +70,14 @@ export function garmentThumb(id: string): Promise<string> {
 
 /** Synchronous lookup for components that already rendered once. */
 export const cachedThumb = (id: string): string | null => done.get(id) ?? null;
+
+/** Dev/export helper: GLB of a catalogue garment built from its sewing pattern (our own geometry, no third-party mesh). */
+export async function exportGarmentGLB(id: string): Promise<Blob> {
+  const s = ensureScene();
+  const pat = getPattern(id);
+  const lo = layoutFor(pat, 'outside'), li = layoutFor(pat, 'inside');
+  const st: Settings = { ...FACTORY, fabricColor: '#f2f1ec', hanger: false, neckLabel: false };
+  s.setGarment(id, 'pattern');
+  s.setAtlas(renderAtlas(lo, st, [], atlasScale(lo, 1024)), renderAtlas(li, st, [], atlasScale(li, 1024)), st);
+  return s.exportGLB();
+}
