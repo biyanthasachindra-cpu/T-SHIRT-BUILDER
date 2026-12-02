@@ -65,6 +65,7 @@ export const GARMENTS: GarmentDef[] = [
   { id: 'real-dress-cc0', name: 'REALISTIC DRESS', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'tee', kind: 'tee-women', model: 'dress-cc0' },
   { id: 'real-skirt-cc0', name: 'REALISTIC SKIRT', sub: 'Textured 3D model · CC0', category: 'Realistic', family: 'bottom', kind: 'shorts', model: 'skirt-cc0' },
   { id: 'real-shirt-parzival', name: 'REALISTIC T-SHIRT', sub: 'Textured 3D model · MIT (AvatarParzival)', category: 'Realistic', family: 'tee', kind: 'polo', model: 'shirt-parzival' },
+  { id: 'real-tee-poly', name: 'REALISTIC T-SHIRT', sub: 'Converted 3D model · Poly (licence to confirm)', category: 'Realistic', family: 'tee', kind: 'tee-crew', model: 'tshirt-poly' },
   { id: 'real-suit-siddu', name: 'REALISTIC SHORT TROUSERS', sub: "Men's suit short pant · MIT", category: 'Realistic', family: 'tee', kind: 'long', model: 'suit-siddu' },
   // T-shirts (names/sub-titles follow the Models catalogue in t17.pdf)
   { id: 'tee-crew', name: 'T-SHIRT FLAT', sub: "Men's Crew neck", category: 'T-shirts', family: 'tee', kind: 'tee-crew' },

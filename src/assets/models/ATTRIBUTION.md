@@ -25,6 +25,13 @@ or the project's own data. Per-item source from output/clothing.json:
 
 The repository code is GPL-3.0-or-later and is not included here.
 
+## Licence to confirm
+- `tshirt-poly.glb` — converted by this project from the user's text export `tshirt_model.txt` (OBJ text of a GLB,
+  header: "T-shirt by Poly by Google", 2,261 triangles, six material groups, no UVs or textures).
+  The file states no licence. Poly assets were usually Creative Commons Attribution (CC-BY), which requires credit.
+  The mesh name `Shirt_adid` may refer to a branded product; trademark status is not checked here.
+  Do not publish this model until the licence and any trademark terms are confirmed.
+
 ## Not used
 - No licence file in the repository: criticberlin/3D_Clothes_Project (tshirt.glb, hoodie.glb),
   SehajDeepSingh26/3-D-T-shirt-Design (shirt_baked.glb).

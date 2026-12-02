@@ -11,6 +11,7 @@ import dressCc0 from '../assets/models/dress-cc0.glb?url';
 import skirtCc0 from '../assets/models/skirt-cc0.glb?url';
 import shirtParzival from '../assets/models/shirt-parzival.glb?url';
 import suitSiddu from '../assets/models/suit-siddu.glb?url';
+import tshirtPoly from '../assets/models/tshirt-poly.glb?url';
 
 export const MODEL_URLS: Record<string, string> = {
   'tshirt-mit': tshirtMit,
@@ -25,6 +26,7 @@ export const MODEL_URLS: Record<string, string> = {
   'skirt-cc0': skirtCc0,
   'shirt-parzival': shirtParzival,
   'suit-siddu': suitSiddu,
+  'tshirt-poly': tshirtPoly,
 };
 
 /** Licensed realistic model used for a catalogue garment (by its 2D pattern kind). Approximate where no exact match exists. */
