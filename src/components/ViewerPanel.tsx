@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon, Segmented } from './ui';
+import SelectedItemPanel from './SelectedItemPanel';
 import { getState, setSettings, setUI, useDoc, useUI } from '../lib/store';
 import { Scene3D } from '../lib/scene3d';
 import { getGarment, getPattern, layoutFor } from '../lib/garments';
@@ -153,6 +154,7 @@ export default function ViewerPanel() {
           <Icon n="chevDown" s={16} className="text-[var(--muted)]" />
         </button>
         {/* live preview */}
+        <SelectedItemPanel />
         <div className="absolute left-3 top-3 z-10 flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--panel)]/90 px-3 py-1.5 text-[12.5px] backdrop-blur">
           <span className={'live-dot ' + (busy ? 'busy' : '')} />
           <span className="text-[var(--muted)]">{busy ? 'Updating…' : t('Live preview')}</span>

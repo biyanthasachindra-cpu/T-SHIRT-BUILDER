@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Icon, Row, Segmented, Select, SectionTitle, SliderRow, Swatches, Toggle, ToggleRow } from './ui';
+import { alignLayer, rotateLayerBy } from '../lib/actions';
 import {
   applyDefaults, getState, hasSavedDefaults, saveDefaults, setDoc, setSettings, setUI, updateLayer, useDoc, useUI,
 } from '../lib/store';
@@ -116,6 +117,15 @@ function LayerProps({ l }: { l: Layer }) {
         <Num label="H" value={+toUnit(l.h, unit).toFixed(2)} onChange={setH} suffix={unit} />
       </div>
       <SliderRow label="Rotation" value={l.rot} min={-180} max={180} step={1} onChange={(v) => updateLayer(l.id, { rot: v }, 'rot:' + l.id)} format={(v) => Math.round(v) + '°'} />
+      <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
+        <button className="chip" onClick={() => rotateLayerBy(l.id, -90)} title="Rotate 90° left"><Icon n="reset" s={14} />-90°</button>
+        <button className="chip" onClick={() => rotateLayerBy(l.id, 90)} title="Rotate 90° right"><Icon n="reset" s={14} />+90°</button>
+      </div>
+      <div className="mb-2.5 flex flex-wrap gap-1.5" aria-label="Align to garment piece">
+        {([['left', 'L', 'Align left'], ['hcenter', 'C', 'Centre horizontally'], ['right', 'R', 'Align right'], ['top', 'T', 'Align top'], ['vcenter', 'M', 'Centre vertically'], ['bottom', 'B', 'Align bottom']] as const).map(([k, short, title]) => (
+          <button key={k} className="chip min-w-[34px] justify-center" title={title} onClick={() => alignLayer(l.id, k)}>{short}</button>
+        ))}
+      </div>
       <SliderRow label="Opacity" value={l.opacity} min={0} max={1} step={0.01} onChange={(v) => updateLayer(l.id, { opacity: v }, 'op:' + l.id)} format={(v) => Math.round(v * 100) + '%'} />
       <div className="mt-2 flex flex-wrap gap-2">
         <button className="chip" onClick={() => updateLayer(l.id, { flipX: !l.flipX })}><Icon n="flip" s={14} />Mirror</button>

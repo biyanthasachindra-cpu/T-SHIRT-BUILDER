@@ -2,7 +2,7 @@ import JSZip from 'jszip';
 import { jsPDF } from 'jspdf';
 import { Doc, FACTORY, Layer, ShapeKind } from './types';
 import { getState, newId, replaceDoc, setDoc, setUI, toast, updateLayer } from './store';
-import { getPattern, layoutFor, Layout, PlacedPiece } from './garments';
+import { getPattern, layoutFor, Layout, PlacedPiece, pieceAt } from './garments';
 import { drawLayer, drawLayout, fmtUnit, getImage, loadImage, lum, piecePath, renderAtlas, textBox } from './draw';
 import { drawBackdrop } from './backdrop';
 import type { Scene3D } from './scene3d';
@@ -142,6 +142,34 @@ export function trimEmpty(id: string) {
   if (maxX < 0) { toast('Nothing to trim: the image is fully transparent', 'err'); return; }
   const crop = { l: minX / w, r: (w - 1 - maxX) / w, t: minY / h, b: (h - 1 - maxY) / h };
   updateLayer(id, { crop }, 'crop:' + id);
+}
+
+/** Rotates a layer by a quarter turn (degrees, kept in -180..180). */
+export function rotateLayerBy(id: string, deg: number) {
+  const l = getState().doc.layers.find((x) => x.id === id);
+  if (!l) return;
+  let r = ((l.rot + deg + 180) % 360 + 360) % 360 - 180;
+  updateLayer(id, { rot: r }, 'rot:' + id);
+}
+
+/** Aligns a layer to the edges or centre of the garment piece it sits on. */
+export function alignLayer(id: string, how: 'left' | 'hcenter' | 'right' | 'top' | 'vcenter' | 'bottom') {
+  const d = getState().doc;
+  const l = d.layers.find((x) => x.id === id);
+  if (!l) return;
+  const lay = layoutFor(getPattern(d.garmentId), l.side);
+  const pc = pieceAt(lay, l.x, l.y);
+  const p = pc || lay.pieces[0];
+  if (!p) return;
+  const hw = l.w / 2, hh = l.h / 2;
+  const p2: Partial<Layer> = {};
+  if (how === 'left') p2.x = p.ox + hw;
+  if (how === 'right') p2.x = p.ox + p.w - hw;
+  if (how === 'hcenter') p2.x = p.ox + p.w / 2;
+  if (how === 'top') p2.y = p.oy + hh;
+  if (how === 'bottom') p2.y = p.oy + p.h - hh;
+  if (how === 'vcenter') p2.y = p.oy + p.h / 2;
+  updateLayer(id, p2, 'align:' + id + how);
 }
 
 export function resetCrop(id: string) {
